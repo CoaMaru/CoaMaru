@@ -243,5 +243,5 @@
   }
 
   // バージョン表示
-  try { window.APP_VERSION = '1.21.0'; const v = document.querySelector('#fxVer b'); if (v) v.textContent = 'CoaMaru v' + window.APP_VERSION; } catch (e) {}
+  try { const v = document.querySelector('#fxVer b'); if (v && window.APP_VERSION) v.textContent = 'CoaMaru v' + window.APP_VERSION; } catch (e) {}
 })();

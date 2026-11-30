@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.20.1';
+window.APP_VERSION='1.23.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6137,5 +6137,130 @@ html body .fxpay li.od .d,html body .fxpay li.od .a{color:#ff5577;text-shadow:0 
 html body .fxpay li.od .d small{color:#ff5577!important}
 html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
+<!-- ===== v1.23.0 お金の流れを合わせる：引き落としの反映／未払いを利用可能額から引く／ズレの履歴／更新履歴 ===== -->
+<style>
+#adjLog,#verLog{margin:14px 16px 0;padding:10px 12px;border-radius:10px;border:1px dashed rgba(190,155,255,.35);background:rgba(190,155,255,.05);font-size:12px;color:#cbbde9}
+#adjLog>summary,#verLog>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#d9c6ff}
+#adjLog>summary::-webkit-details-marker,#verLog>summary::-webkit-details-marker{display:none}
+#adjLog small,#verLog small{display:block;font-size:10.5px;color:var(--sub);font-weight:400;line-height:1.5}
+#adjLog .ar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+#adjLog .ar .num.neg{color:var(--ng)}#adjLog .ar .num.pos{color:var(--ok)}
+#verLog .vh{margin-top:10px;font-weight:700;color:#eadfff}
+#verLog ul{margin:4px 0 0;padding-left:18px;line-height:1.6}
+#credOwed.budleft b{color:#ffc857}
+</style>
+<script>
+(()=>{
+const VER='1.23.0';
+window.APP_VERSION=VER;
+
+// ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
+const LOG=[
+  {v:'1.23.0',d:'2026-11-30',t:[
+    '「お金の移動」で後払い・カードに送ると、未払い（使った額）がちゃんと減るようにした（引き落とし・返済が反映される）',
+    '利用可能額＝ウォレットの合計 − 後払い・カードの未払い。使った日に出費として数えて、引き落としは「移動」として扱う',
+    '残高を直したときの「アプリとのズレ」を履歴に残すようにした（設定タブの下）。記録もれの見つけ方に使える',
+    '設定タブの下に、この更新履歴を表示するようにした']},
+  {v:'1.21.0',d:'2026-11-30',t:['HUD画面（月次レポート）を追加']}
+];
+
+const dOf=s=>new Date(s+'T00:00');
+
+// ---- ① 後払い・カードへの「お金の移動」＝引き落とし・返済を、使った額から引く ----
+function credAt(m){
+  if(m.usedAt)return +m.usedAt;
+  if(m.asOf)return dOf(m.asOf).getTime();
+  const [py,pm]=NOWK.split('-').map(Number);return new Date(py,pm-1,25).getTime()-1; // 他の計算と同じ「今の期間の始め」
+}
+const _used=window.usedOf;
+window.usedOf=function(m,w){
+  const u=_used.apply(this,arguments);
+  try{
+    if(!isCredit(m))return u;
+    const at=credAt(m),key=w+'|'+m.name;let d=0;
+    MOV.forEach(v=>{if((+v.ts||0)<=at)return;if(v.to===key)d-=+v.amount||0;if(v.from===key)d+=+v.amount||0;});
+    return Math.max(0,u+d);
+  }catch(e){return u;}
+};
+try{usedOf=window.usedOf;}catch(_){}
+
+// ---- ② 利用可能額 ＝ ウォレットの合計 − 後払い・カードの未払い ----
+function owedTotal(){
+  let t=0;
+  [['マル',S.methods.me],['心愛',S.methods.ko]].forEach(([o,L])=>(L||[]).forEach(m=>{if(isCredit(m)){const u=+usedOf(m,o)||0;if(u>0)t+=u;}}));
+  return Math.round(t);
+}
+const _calc=window.calc;
+window.calc=function(k=P){
+  const c=_calc.apply(this,arguments);
+  try{
+    if(c&&k===NOWK&&c.walletTotal!=null&&!c.closed){
+      const o=owedTotal();c.creditOwed=o;
+      if(o>0)c.left=c.left-o;
+    }
+  }catch(e){}
+  return c;
+};
+
+// ---- ③ 残高を直したとき、アプリとのズレを履歴に残す ----
+window.addEventListener('click',e=>{
+  const sv=e.target&&e.target.closest&&e.target.closest('[data-wesave]');if(!sv)return;
+  try{
+    const [o,...r]=sv.dataset.wesave.split('|');const nm=r.join('|');
+    const m=methodsOf(o==='心愛'?'心愛':'自分').find(x=>x.name===nm);
+    const inp=document.getElementById('weIn');if(!m||!inp||inp.value==='')return;
+    const n=+inp.value;let d=null;
+    if(isCredit(m)){
+      const lim=+m.limit||0,u=+usedOf(m,o)||0;
+      d=lim?n-(lim-u):-(n-u); // −＝アプリより実際のほうが少ない（記録もれの出費があったかも）
+    }else{
+      const cur=balOf(m,o);if(cur!==null&&cur!==undefined&&!isNaN(cur))d=n-cur;
+    }
+    if(d===null||Math.abs(d)<1)return;
+    S.adjust=Array.isArray(S.adjust)?S.adjust:[];
+    S.adjust.push({ts:Date.now(),w:o+'|'+m.name,d:Math.round(d)});
+    if(S.adjust.length>200)S.adjust=S.adjust.slice(-200);
+  }catch(_){}
+},true);
+
+// ---- 表示：ホームの未払い行／設定の下のズレ履歴・更新履歴 ----
+function credLine(){
+  const pd=document.getElementById('perday');if(!pd)return;
+  let el=document.getElementById('credOwed');
+  if(!el){pd.insertAdjacentHTML('beforebegin','<div class="budleft" id="credOwed" style="display:none"></div>');el=document.getElementById('credOwed');}
+  const o=P===NOWK?owedTotal():0;
+  if(o>0){el.style.display='flex';el.innerHTML=`<span>後払い・カードの未払い<small>使った日に出費として数えて、利用可能額から引いてあります</small></span><b class="num">−${yen(o)}</b>`;}
+  else el.style.display='none';
+}
+let lastAdj='',lastVer='';
+function ensure(){
+  const t=document.getElementById('tab-set');if(!t)return;
+  const ver=document.getElementById('fxVer');
+  let a=document.getElementById('adjLog'),l=document.getElementById('verLog');
+  if(!a){a=document.createElement('details');a.id='adjLog';}
+  if(!l){l=document.createElement('details');l.id='verLog';}
+  const A=(Array.isArray(S.adjust)?S.adjust:[]).slice().sort((x,y)=>y.ts-x.ts);
+  const since=Date.now()-30*86400000;
+  const sum=A.filter(x=>x.ts>since).reduce((s,x)=>s+(+x.d||0),0);
+  const ah=`<summary><span>残高チェックの履歴（ズレ）</span><span class="num">${A.length?'直近30日 '+(sum>0?'+':sum<0?'−':'')+yen(Math.abs(sum)):'まだなし'}</span></summary>
+    <small style="margin-top:6px">お財布の残高を直したときの、アプリとの差です。マイナスは、記録していない出費があったかもしれない目安。</small>
+    ${A.slice(0,12).map(x=>{const dt=new Date(x.ts);return `<div class="ar"><span>${dt.getMonth()+1}/${dt.getDate()}　${keyHtml(x.w)}</span><b class="num ${x.d<0?'neg':'pos'}">${x.d<0?'−':'+'}${yen(Math.abs(x.d))}</b></div>`;}).join('')}`;
+  if(ah!==lastAdj){a.innerHTML=ah;lastAdj=ah;}
+  const vh=`<summary><span>更新履歴</span><span class="num">v${VER}</span></summary>`+LOG.map(x=>`<div class="vh">v${x.v}　<span class="muted">${x.d}</span></div><ul>${x.t.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`).join('');
+  if(vh!==lastVer){l.innerHTML=vh;lastVer=vh;}
+  if(ver){
+    if(a.parentNode!==t||a.nextElementSibling!==l)t.insertBefore(a,ver);
+    if(l.parentNode!==t||l.nextElementSibling!==ver)t.insertBefore(l,ver);
+  }else{
+    if(a.parentNode!==t)t.appendChild(a);
+    if(l.parentNode!==t)t.appendChild(l);
+  }
+}
+const _r=window.render;
+window.render=function(){const r=_r.apply(this,arguments);try{credLine();ensure();}catch(e){console.error(e);}return r;};
+setTimeout(ensure,1600);setTimeout(ensure,5200);
+try{render();}catch(e){}
+})();
+</script>
 </body>
 </html>

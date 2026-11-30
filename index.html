@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.23.0';
+window.APP_VERSION='1.23.1';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6137,7 +6137,7 @@ html body .fxpay li.od .d,html body .fxpay li.od .a{color:#ff5577;text-shadow:0 
 html body .fxpay li.od .d small{color:#ff5577!important}
 html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
-<!-- ===== v1.23.0 お金の流れを合わせる：引き落としの反映／未払いを利用可能額から引く／ズレの履歴／更新履歴 ===== -->
+<!-- ===== v1.23.1 お金の流れを合わせる：引き落としの反映／未払いを利用可能額から引く／ズレの履歴／更新履歴 ===== -->
 <style>
 #adjLog,#verLog{margin:14px 16px 0;padding:10px 12px;border-radius:10px;border:1px dashed rgba(190,155,255,.35);background:rgba(190,155,255,.05);font-size:12px;color:#cbbde9}
 #adjLog>summary,#verLog>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:#d9c6ff}
@@ -6147,15 +6147,16 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 #adjLog .ar .num.neg{color:var(--ng)}#adjLog .ar .num.pos{color:var(--ok)}
 #verLog .vh{margin-top:10px;font-weight:700;color:#eadfff}
 #verLog ul{margin:4px 0 0;padding-left:18px;line-height:1.6}
-#credOwed.budleft b{color:#ffc857}
 </style>
 <script>
 (()=>{
-const VER='1.23.0';
+const VER='1.23.1';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.23.1',d:'2026-11-30',t:[
+    'ホームの上のほうに出ていた「後払い・カードの未払い」の行が、ほかの表示と重なって汚かったので外した（利用可能額の計算は 1.23.0 のまま）']},
   {v:'1.23.0',d:'2026-11-30',t:[
     '「お金の移動」で後払い・カードに送ると、未払い（使った額）がちゃんと減るようにした（引き落とし・返済が反映される）',
     '利用可能額＝ウォレットの合計 − 後払い・カードの未払い。使った日に出費として数えて、引き落としは「移動」として扱う',
@@ -6224,14 +6225,6 @@ window.addEventListener('click',e=>{
 },true);
 
 // ---- 表示：ホームの未払い行／設定の下のズレ履歴・更新履歴 ----
-function credLine(){
-  const pd=document.getElementById('perday');if(!pd)return;
-  let el=document.getElementById('credOwed');
-  if(!el){pd.insertAdjacentHTML('beforebegin','<div class="budleft" id="credOwed" style="display:none"></div>');el=document.getElementById('credOwed');}
-  const o=P===NOWK?owedTotal():0;
-  if(o>0){el.style.display='flex';el.innerHTML=`<span>後払い・カードの未払い<small>使った日に出費として数えて、利用可能額から引いてあります</small></span><b class="num">−${yen(o)}</b>`;}
-  else el.style.display='none';
-}
 let lastAdj='',lastVer='';
 function ensure(){
   const t=document.getElementById('tab-set');if(!t)return;
@@ -6257,7 +6250,7 @@ function ensure(){
   }
 }
 const _r=window.render;
-window.render=function(){const r=_r.apply(this,arguments);try{credLine();ensure();}catch(e){console.error(e);}return r;};
+window.render=function(){const r=_r.apply(this,arguments);try{ensure();}catch(e){console.error(e);}return r;};
 setTimeout(ensure,1600);setTimeout(ensure,5200);
 try{render();}catch(e){}
 })();

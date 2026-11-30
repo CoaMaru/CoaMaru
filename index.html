@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.24.0';
+window.APP_VERSION='1.25.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,16 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.24.0';
+const VER='1.25.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.25.0',d:'2026-11-30',t:[
+    '記録・未来・今までのホームの各まとまりを、見出しをタップしてたためるようにした。最初は一番上だけ開いていて、あとは閉じている',
+    'たたんでいても、見出しの横に要点が出る（例：収支の詳細は「利用可能額」、生活費は「残り」、返済は「完済予定」）',
+    '開け閉めの状態はスマホに覚えておく',
+    '設定の下に出ていた「v1.22.0」の表示が古いままだったのを直した（hud.js）']},
   {v:'1.24.0',d:'2026-11-30',t:[
     'ジャービス画面を追加。開くと、数字は「利用可能額」1つだけ、SoNaのひとこと、もうすぐの支払い、下に「SoNaに話しかける」欄',
     '話しかける欄に「ランチ980円 現金」と入れると、SoNaが記録の案を出してくれる（声で話せるスマホはマイクも出る）',
@@ -6469,6 +6474,64 @@ back.addEventListener('click',()=>{
   try{if(typeof P!=='undefined'&&typeof NOWK!=='undefined'&&P!==NOWK){P=NOWK;render();}}catch(_){}
   update();
 });
+})();
+</script>
+<!-- ===== v1.25.0 詳しい画面をまとめる：見出しをタップでたたむ／たたんだままでも要点が見える ===== -->
+<style>
+#tab-rec>.card>h2,#tab-future>.card>h2,#tab-home>.card>h2{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tab-rec>.card>h2::after,#tab-future>.card>h2::after,#tab-home>.card>h2::after{content:'－';flex:none;margin-left:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 "Orbitron",sans-serif;color:#c6a8ff;box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.55);background:rgba(190,155,255,.06)}
+#tab-rec>.card.jvc-closed>h2::after,#tab-future>.card.jvc-closed>h2::after,#tab-home>.card.jvc-closed>h2::after{content:'＋'}
+.card.jvc-closed>:not(h2){display:none!important}
+.card.jvc-closed>h2{margin-bottom:0!important}
+.card.jvc-closed>h2>:not(.t):not(.jvc-sum){display:none!important}
+.card>h2>.jvc-sum{display:none;margin-left:auto;padding-left:8px;flex:0 0 auto;font-size:12px;font-weight:500;color:#b9acdc;white-space:nowrap}
+.card.jvc-closed>h2>.t{min-width:0;flex:0 1 auto}
+.card.jvc-closed>h2>.jvc-sum{display:block}
+</style>
+<script>
+(()=>{
+if(window.__jvc)return;window.__jvc=1;
+const SEL=['tab-home','tab-rec','tab-future'];
+let saved={};try{saved=JSON.parse(localStorage.getItem('cm_jvc')||'{}')||{};}catch(_){}
+const persist=()=>{try{localStorage.setItem('cm_jvc',JSON.stringify(saved));}catch(_){}};
+const titleOf=h=>((h.querySelector('.t')||h).textContent||'').replace(/\s+/g,'').slice(0,8);
+const m=(c,re,f)=>{const x=re.exec((c.textContent||'').replace(/\s+/g,' '));return x?f.replace('$1',x[1]):'';};
+// たたんだときに見出しの横に出す一言（いまの画面の数字を読むだけ）
+const SUM=[
+  ['収支の詳細',c=>{const r=[...c.querySelectorAll('div,li')].find(e=>/^利用可能額/.test(e.textContent.trim())&&!e.querySelector('div'));return r?'利用可能額 '+r.textContent.trim().replace(/^利用可能額\s*/,''):'';}],
+  ['生活費',c=>m(c,/残り\s*(−?¥[\d,]+)/,'残り $1')],
+  ['ガソリン',c=>m(c,/残り\s*(−?¥[\d,]+)/,'残り $1')],
+  ['結婚・出産',c=>m(c,/今の貯金\s*(¥[\d,]+)/,'貯金 $1')],
+  ['返済の完済',c=>m(c,/(\d{4}年\d+月)に完済予定/,'$1に完済')],
+  ['支払い日カ',c=>m(c,/まだ\s*(¥[\d,]+)/,'まだ $1')],
+  ['もうすぐの支',c=>m(c,/まだ払っていない分\s*(¥[\d,]+)/,'未払い $1')],
+  ['支出の内訳',c=>m(c,/合計\s*(¥[\d.,万]+)/,'合計 $1')]
+];
+function setup(){
+  SEL.forEach(id=>{
+    const tab=document.getElementById(id);if(!tab)return;
+    [...tab.querySelectorAll(':scope > .card')].forEach((c,i)=>{
+      const h=c.querySelector(':scope > h2');if(!h)return;
+      const key=id+':'+titleOf(h);
+      if(!c.dataset.jvc){c.dataset.jvc=key;const open=key in saved?saved[key]:(i===0);c.classList.toggle('jvc-closed',!open);}
+      let s=h.querySelector(':scope > .jvc-sum');
+      if(!s){s=document.createElement('span');s.className='jvc-sum';h.appendChild(s);}
+      const t=titleOf(h),f=SUM.find(x=>t.startsWith(x[0]));
+      let v='';try{v=f?f[1](c):'';}catch(_){}
+      if(s.textContent!==v)s.textContent=v;
+    });
+  });
+}
+document.addEventListener('click',e=>{
+  const h=e.target.closest&&e.target.closest('#tab-home>.card>h2,#tab-rec>.card>h2,#tab-future>.card>h2');if(!h)return;
+  if(e.target.closest('button,a,input,select,[data-goto],[data-open]'))return;
+  const c=h.parentElement;c.classList.toggle('jvc-closed');
+  if(c.dataset.jvc){saved[c.dataset.jvc]=c.classList.contains('jvc-closed')?0:1;persist();}
+  try{setup();}catch(_){}
+});
+const _r=window.render;
+window.render=function(){const r=_r.apply(this,arguments);try{setup();}catch(_){}return r;};
+setTimeout(setup,400);setTimeout(setup,1800);try{setup();}catch(_){}
 })();
 </script>
 </body>

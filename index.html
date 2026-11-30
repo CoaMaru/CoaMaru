@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.23.1';
+window.APP_VERSION='1.24.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,16 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.23.1';
+const VER='1.24.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.24.0',d:'2026-11-30',t:[
+    'ジャービス画面を追加。開くと、数字は「利用可能額」1つだけ、SoNaのひとこと、もうすぐの支払い、下に「SoNaに話しかける」欄',
+    '話しかける欄に「ランチ980円 現金」と入れると、SoNaが記録の案を出してくれる（声で話せるスマホはマイクも出る）',
+    'くわしい画面（記録・未来・設定・お財布の残高チェック・今までのホーム）は、下の「詳細」から開ける。戻るときは左下の光る丸',
+    '今までの画面のデータや計算は変えていない']},
   {v:'1.23.1',d:'2026-11-30',t:[
     'ホームの上のほうに出ていた「後払い・カードの未払い」の行が、ほかの表示と重なって汚かったので外した（利用可能額の計算は 1.23.0 のまま）']},
   {v:'1.23.0',d:'2026-11-30',t:[
@@ -6253,6 +6258,217 @@ const _r=window.render;
 window.render=function(){const r=_r.apply(this,arguments);try{ensure();}catch(e){console.error(e);}return r;};
 setTimeout(ensure,1600);setTimeout(ensure,5200);
 try{render();}catch(e){}
+})();
+</script>
+<!-- ===== v1.24.0 ジャービス画面：数字は1つ・SoNaに話しかけて使う・くわしくは「詳細」 ===== -->
+<style>
+#jv{display:none;position:fixed;inset:0;height:100vh;height:100dvh;z-index:50;flex-direction:column;color:#f3edff;font-family:"Murecho","Noto Sans JP",sans-serif;
+  background:radial-gradient(70% 36% at 50% 40%,rgba(120,80,220,.24),transparent 72%),radial-gradient(46% 26% at 90% 6%,rgba(255,122,182,.10),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(198,168,255,.035) 0 1px,transparent 1px 46px),#0b0716}
+body.jv #jv{display:flex}
+#jv *{box-sizing:border-box}
+#jv .jv-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 18px 4px}
+#jv .jv-logo{width:42px;height:42px;border-radius:50%;flex:none;border:0;padding:0;background:none;box-shadow:0 0 0 2px rgba(198,168,255,.55),0 0 14px rgba(150,100,255,.4);overflow:hidden}
+#jv .jv-logo img{width:100%;height:100%;object-fit:cover;display:block}
+#jv .jv-ti{flex:1;min-width:0}
+#jv .jv-ti b{display:block;font-size:17px;letter-spacing:.08em}
+#jv .jv-ti small{display:block;font-family:"Orbitron",sans-serif;font-size:9.5px;letter-spacing:.22em;color:#8fd0ff;margin-top:1px}
+#jv .jv-clock{font-family:"Orbitron",sans-serif;font-size:15px;letter-spacing:.08em;color:#d9c6ff}
+#jv .jv-main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 18px 14px;display:flex;flex-direction:column;gap:14px}
+#jv .jv-sona{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:6px 0;cursor:pointer}
+#jv .jv-orb{position:relative;width:54px;height:54px;flex:none;border-radius:50%}
+#jv .jv-orb i{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(198,168,255,.6);animation:jvspin 14s linear infinite}
+#jv .jv-orb b{position:absolute;inset:11px;border-radius:50%;background:radial-gradient(circle,#fff,#e2d4ff 38%,rgba(180,140,255,.18) 74%);box-shadow:0 0 20px #b48cff,0 0 46px rgba(180,140,255,.45);animation:jvbreath 3.2s ease-in-out infinite}
+@keyframes jvspin{to{transform:rotate(360deg)}}
+@keyframes jvbreath{50%{transform:scale(.86);opacity:.85}}
+#jv .jv-sl{flex:1;min-width:0;font-size:14.5px;line-height:1.6}
+#jv .jv-sl small{display:block;font-family:"Orbitron",sans-serif;font-size:9px;letter-spacing:.28em;color:#9f93bf;margin-bottom:2px}
+#jv .jv-sl .y{color:#ffd37a;font-weight:700}#jv .jv-sl .bl{color:#8fd0ff;font-weight:700}#jv .jv-sl .rd{color:#ff7b95;font-weight:700}
+#jv .jv-core{position:relative;width:min(280px,72vw);aspect-ratio:1;margin:0 auto;flex:none}
+#jv .jv-core svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#jv .jv-core .t1{transform-origin:100px 100px;animation:jvspin 60s linear infinite}
+#jv .jv-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22%}
+#jv .jv-in small{font-family:"Orbitron",sans-serif;font-size:9.5px;letter-spacing:.24em;color:#b9acdc}
+#jv .jv-in .big{font-family:"Orbitron",sans-serif;font-weight:800;font-size:38px;letter-spacing:.01em;margin:6px 0 4px;text-shadow:0 0 18px rgba(190,155,255,.55);white-space:nowrap}
+#jv .jv-in .big.neg{color:#ff7b95;text-shadow:0 0 18px rgba(255,85,119,.5)}
+#jv .jv-in .sub{font-size:10.5px;line-height:1.5;color:#9f93bf}
+#jv .jv-st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#jv .jv-st>div{padding:10px 6px;border-radius:14px;text-align:center;background:rgba(190,155,255,.06);box-shadow:inset 0 0 0 1px rgba(190,155,255,.28)}
+#jv .jv-st small{display:block;font-size:10px;color:#b9acdc;margin-bottom:3px}
+#jv .jv-st b{font-family:"Orbitron",sans-serif;font-size:14.5px;letter-spacing:.02em}
+#jv .jv-st>div:nth-child(2) b{color:#ffc857}#jv .jv-st>div:nth-child(1) b{color:#2ef2b0}
+#jv .jv-due h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.1em;color:#d9c6ff}
+#jv .jv-due h3 span{font-family:"Orbitron",sans-serif;font-size:9px;letter-spacing:.24em;color:#9f93bf}
+#jv .jv-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(190,155,255,.18)}
+#jv .jv-r .d{width:62px;flex:none;font-size:11px;color:#b9acdc;line-height:1.35}
+#jv .jv-r .d b{display:block;font-size:13px;color:#f3edff}
+#jv .jv-r .d.soon b{color:#ffc857}#jv .jv-r .d.od b{color:#ff7b95}
+#jv .jv-r .n{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jv .jv-r .a{font-family:"Orbitron",sans-serif;font-size:13px;flex:none}
+#jv .jv-ck{width:30px;height:30px;flex:none;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(46,242,176,.04);color:transparent;box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.55)}
+#jv .jv-ck svg{width:16px;height:16px}
+#jv .jv-ck:active{background:#2ef2b0;color:#0b0716}
+#jv .jv-none{padding:10px 0;color:#7ee7c1;font-size:12.5px;border-top:1px solid rgba(190,155,255,.18)}
+#jv .jv-more{display:block;width:100%;padding:8px 0 2px;border:0;background:none;color:#9fd0ff;font:inherit;font-size:12px;text-align:right}
+#jv .jv-bar{flex:none;padding:8px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(11,7,22,.92) 32%)}
+#jv .jv-chips{display:flex;gap:8px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+#jv .jv-chips::-webkit-scrollbar{display:none}
+#jv .jv-chips button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(190,155,255,.08);box-shadow:inset 0 0 0 1px rgba(190,155,255,.4);color:#e6d6ff;font:inherit;font-size:12.5px}
+#jv .jv-chips svg{width:15px;height:15px}
+#jv form{display:flex;gap:8px;align-items:center}
+#jv form input{flex:1;min-width:0;height:50px;padding:0 18px;border-radius:999px;border:0;outline:0;background:rgba(26,14,52,.85);box-shadow:inset 0 0 0 1.5px rgba(180,140,255,.5),0 0 20px rgba(150,100,255,.18);color:#fff;font:inherit;font-size:16px}
+#jv form input::placeholder{color:#8f80b8;font-size:13.5px}
+#jv form button{width:50px;height:50px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;color:#160b2a;background:linear-gradient(135deg,#b48cff,#efe6ff);box-shadow:0 0 18px rgba(180,140,255,.45)}
+#jv form button.mic{background:rgba(190,155,255,.1);color:#e6d6ff;box-shadow:inset 0 0 0 1.5px rgba(180,140,255,.5)}
+#jv form button.mic.on{background:#ff5577;color:#fff;box-shadow:0 0 18px rgba(255,85,119,.6)}
+#jv form button svg{width:20px;height:20px}
+/* 詳細メニュー */
+#jvMenu{position:fixed;inset:0;z-index:55;display:none;align-items:flex-end;justify-content:center;background:rgba(6,3,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#jvMenu.on{display:flex}
+#jvMenu .sh{width:100%;max-width:520px;padding:16px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#140b28;box-shadow:inset 0 0 0 1px rgba(180,140,255,.4),0 -10px 40px rgba(120,80,220,.25);color:#f3edff;font-family:"Murecho","Noto Sans JP",sans-serif}
+#jvMenu h4{margin:2px 4px 12px;font-family:"Orbitron",sans-serif;font-size:11px;letter-spacing:.3em;color:#9fd0ff;font-weight:600}
+#jvMenu button.it{display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px;margin-bottom:8px;border:0;border-radius:16px;text-align:left;background:rgba(190,155,255,.07);box-shadow:inset 0 0 0 1px rgba(190,155,255,.3);color:inherit;font:inherit}
+#jvMenu .it svg{width:22px;height:22px;flex:none;color:#c6a8ff}
+#jvMenu .it b{display:block;font-size:14.5px}
+#jvMenu .it small{display:block;font-size:11px;color:#9f93bf;margin-top:1px}
+#jvMenu .cl{width:100%;margin-top:2px;padding:12px;border:0;border-radius:16px;background:none;color:#9f93bf;font:inherit;font-size:13px}
+/* 詳細から戻るボタン */
+#jvBack{display:none;position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:44;width:46px;height:46px;border-radius:50%;border:0;padding:0;background:rgba(20,11,40,.92);box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.6),0 0 16px rgba(150,100,255,.4)}
+#jvBack b{position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle,#fff,#e2d4ff 38%,rgba(180,140,255,.2) 75%);box-shadow:0 0 12px #b48cff}
+body:not(.jv):not(.fxpanel) #jvBack{display:block} /* 記録・未来・設定のときは、もとからある左下の「HOME」ボタンを使う */
+@media(prefers-reduced-motion:reduce){#jv .jv-orb i,#jv .jv-orb b,#jv .jv-core .t1{animation:none}}
+</style>
+<script>
+(()=>{
+if(window.__jv)return;window.__jv=1;
+const $=id=>document.getElementById(id);
+const txt=id=>{const e=$(id);return e?e.textContent.trim():'';};
+const root=document.createElement('div');root.id='jv';
+root.innerHTML=`
+<div class="jv-top">
+  <button class="jv-logo" type="button" aria-label="こあまる家"><img src="logo.png" alt=""></button>
+  <div class="jv-ti"><b>こあまる家</b><small>COAMARU ・ J.A.R.V.I.S.</small></div>
+  <div class="jv-clock" id="jvClock"></div>
+</div>
+<div class="jv-main">
+  <button class="jv-sona" id="jvSona" type="button" aria-label="SoNaと話す">
+    <span class="jv-orb"><i></i><b></b></span>
+    <span class="jv-sl"><small>SoNa</small><span id="jvLine"></span></span>
+  </button>
+  <div class="jv-core">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="jvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#ffd9ad"/></linearGradient></defs>
+      <g class="t1"><circle cx="100" cy="100" r="97" fill="none" stroke="rgba(198,168,255,.45)" stroke-width="2" stroke-dasharray="1 6"/></g>
+      <circle cx="100" cy="100" r="86" fill="none" stroke="rgba(198,168,255,.12)" stroke-width="9"/>
+      <circle id="jvArc" cx="100" cy="100" r="86" fill="none" stroke="url(#jvg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 541" transform="rotate(-90 100 100)"/>
+      <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(198,168,255,.3)" stroke-width="1"/>
+    </svg>
+    <div class="jv-in"><small>BALANCE ・ 利用可能額</small><div class="big" id="jvBig">—</div><div class="sub" id="jvSub"></div></div>
+  </div>
+  <div class="jv-st">
+    <div><small>1日あたり</small><b id="jvPer">—</b></div>
+    <div><small>給料日まで</small><b id="jvDays">—</b></div>
+    <div><small>今月の貯金</small><b id="jvSave">—</b></div>
+  </div>
+  <div class="jv-due"><h3>もうすぐの支払い<span>UPCOMING</span></h3><div id="jvDue"></div></div>
+</div>
+<div class="jv-bar">
+  <div class="jv-chips"><button type="button" id="jvRc">${LI('camera')}レシート</button><button type="button" id="jvMore">${LI('layout-grid')}詳細</button></div>
+  <form id="jvForm" autocomplete="off"><input id="jvQ" type="text" enterkeyhint="send" placeholder="SoNaに話す　例）ランチ980円" aria-label="SoNaに話しかける"><button type="button" class="mic" id="jvMic" aria-label="声で話す" style="display:none">${LI('mic')}</button><button type="submit" aria-label="送る">${LI('arrow-up')}</button></form>
+</div>`;
+document.body.appendChild(root);
+const menu=document.createElement('div');menu.id='jvMenu';
+menu.innerHTML=`<div class="sh"><h4>DETAILS ・ 詳細</h4>
+  <button class="it" data-to="rec">${LI('pen-line')}<span><b>記録</b><small>手で入力・チャージ・お金の移動・この期間の記録</small></span></button>
+  <button class="it" data-to="wallet">${LI('wallet')}<span><b>お財布の残高チェック</b><small>実際の残高を入れて、アプリと合わせる</small></span></button>
+  <button class="it" data-to="future">${LI('rocket')}<span><b>未来</b><small>貯金の目標・返済・支払い日カレンダー</small></span></button>
+  <button class="it" data-to="home">${LI('layout-dashboard')}<span><b>くわしいホーム</b><small>収支の詳細・支出の内訳・購入シミュレーター</small></span></button>
+  <button class="it" data-to="set">${LI('settings')}<span><b>設定</b><small>月収・固定費・サブスク・支払い方法</small></span></button>
+  <button class="cl" type="button" data-to="close">閉じる</button></div>`;
+document.body.appendChild(menu);
+const back=document.createElement('button');back.id='jvBack';back.type='button';back.setAttribute('aria-label','ジャービス画面に戻る');back.innerHTML='<b></b>';document.body.appendChild(back);
+try{icons();}catch(_){}
+document.body.classList.add('jv');
+
+// ---- 表示を更新（いまの計算の結果をそのまま読む。データは書き換えない） ----
+const yenS=n=>(typeof yen==='function'?yen(n):'¥'+Math.round(n).toLocaleString('ja-JP'));
+function paydayInfo(){const t=new Date();t.setHours(0,0,0,0);
+  const pd=t.getDate()<25?new Date(t.getFullYear(),t.getMonth(),25):new Date(t.getFullYear(),t.getMonth()+1,25);
+  const st=new Date(pd.getFullYear(),pd.getMonth()-1,25);
+  return {total:Math.round((pd-st)/864e5),el:Math.round((t-st)/864e5)};}
+function update(){
+  try{
+    const sp=[...document.querySelectorAll('#perday>span')];
+    const bOf=i=>sp[i]&&sp[i].querySelector('b')?sp[i].querySelector('b').textContent.trim():'—';
+    const big=txt('leftBig')||'—',neg=/^[−-]/.test(big);
+    const bg=$('jvBig');bg.textContent=big;bg.classList.toggle('neg',neg);bg.style.fontSize=big.length>9?'29px':big.length>7?'33px':'38px';
+    const days=bOf(0),per=bOf(1),sv=txt('hSave')||'—';
+    $('jvPer').textContent=per;$('jvDays').textContent=days;$('jvSave').textContent=sv;
+    const pi=paydayInfo(),pct=Math.max(0,Math.min(1,1-pi.el/pi.total)); // 給料日までの残りの割合
+    $('jvArc').setAttribute('stroke-dasharray',(541*pct).toFixed(1)+' 541');
+    let owed=0;try{owed=(calc().creditOwed)||0;}catch(_){}
+    $('jvSub').textContent=owed>0?`後払い・カードの未払い ${yenS(owed)} は引いてあるよ`:txt('pLabel').replace('（今）','');
+    // SoNaのひとこと
+    const h=new Date().getHours(),hi=h<5?'こんばんは':h<11?'おはよう':h<18?'こんにちは':'こんばんは';
+    $('jvLine').innerHTML=neg?`${hi}。いまは<span class="rd">${esc(big)}</span>で、使いすぎかも。くわしく話そうか？`
+      :`${hi}。いま使えるのは<span class="y">${esc(big)}</span>。1日 <span class="bl">${esc(per)}</span> までなら大丈夫だよ。`;
+    // もうすぐの支払い
+    const N=+S.notifyDays||10;
+    const OD=overdueList().filter(x=>!isPaid(x.pk)).map(x=>({...x,od:1,diff:Math.round((x.date-todayD)/864e5)}));
+    const L=dueList().L.filter(x=>x.diff<=N&&!isPaid(x.pk));
+    const all=[...OD,...L].sort((a,b)=>a.date-b.date);
+    const rows=all.slice(0,3).map(x=>{const lab=x.od?'未払い':x.diff<=0?'今日':`あと${x.diff}日`,cls=x.od?'od':x.diff<=3?'soon':'';
+      return `<div class="jv-r"><span class="d ${cls}">${x.date.getMonth()+1}/${x.date.getDate()}<b>${lab}</b></span><span class="n">${esc(splitL(x.n||'')[0])}</span><span class="a">${yenS(+x.a||0)}</span><button class="jv-ck" type="button" data-paid="${esc(x.pk)}" aria-label="支払い済み">${LI('check')}</button></div>`;}).join('');
+    const due=$('jvDue');
+    due.innerHTML=(rows||`<div class="jv-none">${N}日以内の支払いはないよ ✓</div>`)+(all.length>3?`<button class="jv-more" type="button" data-to="future">ほか ${all.length-3}件 ›</button>`:'');
+    try{icons();}catch(_){}
+  }catch(e){console.error(e);}
+}
+const clock=()=>{const e=$('jvClock');if(e)e.textContent=new Date().toLocaleTimeString('ja-JP',{hour12:false});};
+clock();setInterval(clock,1000);
+const _r=window.render;
+window.render=function(){const r=_r.apply(this,arguments);try{update();}catch(_){}return r;};
+setTimeout(update,300);setTimeout(update,1500);try{render();}catch(_){}
+
+// ---- SoNaに渡す（会話画面を開いて、そのまま送る） ----
+function openSona(text){
+  const t=document.createElement('div');t.className='fxai';t.style.display='none';document.body.appendChild(t);t.click();t.remove();
+  if(!text)return;
+  setTimeout(()=>{const q=$('fxQ'),f=$('fxForm');if(!q||!f)return;q.value=text;
+    if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));},380);
+}
+$('jvSona').addEventListener('click',()=>openSona(''));
+$('jvForm').addEventListener('submit',e=>{e.preventDefault();const q=$('jvQ'),v=q.value.trim();q.value='';q.blur();openSona(v);});
+$('jvRc').addEventListener('click',()=>{const b=$('camRow')||$('fab');if(b)b.click();});
+
+// ---- 声で話す（使えるスマホだけ） ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const mic=$('jvMic');mic.style.display='grid';let rec=null;
+  mic.addEventListener('click',()=>{
+    if(rec){try{rec.stop();}catch(_){}return;}
+    try{rec=new SR();rec.lang='ja-JP';rec.interimResults=true;rec.continuous=false;
+      rec.onresult=e=>{const s=[...e.results].map(r=>r[0].transcript).join('');$('jvQ').value=s;if(e.results[e.results.length-1].isFinal){const v=s.trim();$('jvQ').value='';openSona(v);}};
+      rec.onend=()=>{rec=null;mic.classList.remove('on');};rec.onerror=()=>{rec=null;mic.classList.remove('on');};
+      rec.start();mic.classList.add('on');}catch(_){rec=null;}});}
+
+// ---- 詳細メニュー／戻る ----
+const openMenu=()=>menu.classList.add('on'),closeMenu=()=>menu.classList.remove('on');
+$('jvMore').addEventListener('click',openMenu);
+function goDetail(to){
+  closeMenu();if(to==='close')return;
+  document.body.classList.remove('jv');
+  const tab=to==='wallet'?'set':to;
+  try{showTab(tab);}catch(_){}
+  if(to==='wallet')setTimeout(()=>{const d=$('payBox');if(d){d.open=true;try{d.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}}},450);
+}
+menu.addEventListener('click',e=>{if(e.target===menu){closeMenu();return;}const b=e.target.closest('[data-to]');if(b)goDetail(b.dataset.to);});
+$('jvDue').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)goDetail(b.dataset.to);});
+// 記録・未来・設定にいるときの左下「HOME」ボタンは、ジャービス画面に戻る
+const fb=$('fxBack');if(fb)fb.addEventListener('click',()=>{document.body.classList.add('jv');try{if(typeof P!=='undefined'&&typeof NOWK!=='undefined'&&P!==NOWK){P=NOWK;render();}}catch(_){}update();});
+back.addEventListener('click',()=>{
+  document.body.classList.add('jv');
+  try{if(typeof P!=='undefined'&&typeof NOWK!=='undefined'&&P!==NOWK){P=NOWK;render();}}catch(_){}
+  update();
+});
 })();
 </script>
 </body>

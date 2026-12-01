@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.25.0';
+window.APP_VERSION='1.26.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,16 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.25.0';
+const VER='1.26.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.26.0',d:'2026-12-01',t:[
+    'タブをなくして、全部ホーム画面で使えるようにした。ホームの下に「記録」「未来」「ウォレット」「設定」が小さなパネルで並び、タップするとその場で大きく開く（ほかは小さいまま）',
+    'パネルを開くと、今までの画面の中身（出費の記録・目標・残高の直し方・設定の保存など）がそのまま使える。データや計算は変えていない',
+    '小さなパネルには、一言の要点が出る（記録は件数と合計、未来は完済予定、ウォレットは合計残高）',
+    '「詳細」メニューと左下の「HOME」ボタンはいらなくなったので外した。下の「メニュー」を押すとパネルまで進む']},
   {v:'1.25.0',d:'2026-11-30',t:[
     '記録・未来・今までのホームの各まとまりを、見出しをタップしてたためるようにした。最初は一番上だけ開いていて、あとは閉じている',
     'たたんでいても、見出しの横に要点が出る（例：収支の詳細は「利用可能額」、生活費は「残り」、返済は「完済予定」）',
@@ -6327,20 +6332,29 @@ body.jv #jv{display:flex}
 #jv form button.mic{background:rgba(190,155,255,.1);color:#e6d6ff;box-shadow:inset 0 0 0 1.5px rgba(180,140,255,.5)}
 #jv form button.mic.on{background:#ff5577;color:#fff;box-shadow:0 0 18px rgba(255,85,119,.6)}
 #jv form button svg{width:20px;height:20px}
-/* 詳細メニュー */
-#jvMenu{position:fixed;inset:0;z-index:55;display:none;align-items:flex-end;justify-content:center;background:rgba(6,3,16,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#jvMenu.on{display:flex}
-#jvMenu .sh{width:100%;max-width:520px;padding:16px 16px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#140b28;box-shadow:inset 0 0 0 1px rgba(180,140,255,.4),0 -10px 40px rgba(120,80,220,.25);color:#f3edff;font-family:"Murecho","Noto Sans JP",sans-serif}
-#jvMenu h4{margin:2px 4px 12px;font-family:"Orbitron",sans-serif;font-size:11px;letter-spacing:.3em;color:#9fd0ff;font-weight:600}
-#jvMenu button.it{display:flex;align-items:center;gap:14px;width:100%;padding:13px 12px;margin-bottom:8px;border:0;border-radius:16px;text-align:left;background:rgba(190,155,255,.07);box-shadow:inset 0 0 0 1px rgba(190,155,255,.3);color:inherit;font:inherit}
-#jvMenu .it svg{width:22px;height:22px;flex:none;color:#c6a8ff}
-#jvMenu .it b{display:block;font-size:14.5px}
-#jvMenu .it small{display:block;font-size:11px;color:#9f93bf;margin-top:1px}
-#jvMenu .cl{width:100%;margin-top:2px;padding:12px;border:0;border-radius:16px;background:none;color:#9f93bf;font:inherit;font-size:13px}
-/* 詳細から戻るボタン */
-#jvBack{display:none;position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:44;width:46px;height:46px;border-radius:50%;border:0;padding:0;background:rgba(20,11,40,.92);box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.6),0 0 16px rgba(150,100,255,.4)}
-#jvBack b{position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle,#fff,#e2d4ff 38%,rgba(180,140,255,.2) 75%);box-shadow:0 0 12px #b48cff}
-body:not(.jv):not(.fxpanel) #jvBack{display:block} /* 記録・未来・設定のときは、もとからある左下の「HOME」ボタンを使う */
+/* ホームの中の小さなパネル（タップで大きく開く） */
+#jv .jv-pn{scroll-margin-top:96px}
+#jv .jv-pns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+#jv .jv-pn{min-width:0;border-radius:18px;background:rgba(190,155,255,.06);box-shadow:inset 0 0 0 1px rgba(190,155,255,.3);overflow:hidden}
+#jv .jv-pn.open{grid-column:1/-1;background:rgba(190,155,255,.035);box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.6),0 0 22px rgba(150,100,255,.16)}
+#jv .jv-ph{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;min-height:96px;padding:14px;border:0;background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+#jv .jv-ph>svg{width:24px;height:24px;color:#c6a8ff;flex:none}
+#jv .jv-ph .tx{min-width:0;display:block}
+#jv .jv-ph .tx b{display:block;font-size:15px}
+#jv .jv-ph .tx small{display:block;font-size:11px;color:#9f93bf;margin-top:2px;line-height:1.45}
+#jv .jv-ph .chev{position:absolute;right:12px;top:12px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "Orbitron",sans-serif;font-style:normal;color:#c6a8ff;box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.5)}
+#jv .jv-ph .chev::before{content:'＋'}
+#jv .jv-pn.open .jv-ph{flex-direction:row;align-items:center;gap:12px;min-height:0;padding:12px 14px}
+#jv .jv-pn.open .jv-ph .tx small{display:none}
+#jv .jv-pn.open .jv-ph .chev{position:static;margin-left:auto;flex:none}
+#jv .jv-pn.open .jv-ph .chev::before{content:'－'}
+#jv .jv-pb{display:none;padding:0 4px 12px}
+#jv .jv-pn.open .jv-pb{display:block;animation:jvfade .25s ease}
+@keyframes jvfade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* もとのタブの中身を、パネルの中でそのまま見せる */
+#jv .tab{display:block!important;position:relative!important;transform:none!important;opacity:1!important;height:auto!important;max-height:none!important;width:auto!important;overflow:visible!important;padding:0 6px!important;margin:0!important;box-shadow:none!important;background:none!important;animation:none!important}
+#jv #tab-home>.card:first-child{display:none!important} /* もうすぐの支払いは、ホームの上のほうにあるので重ねない */
+#fxBack,#fxDots,#fab{display:none!important}
 @media(prefers-reduced-motion:reduce){#jv .jv-orb i,#jv .jv-orb b,#jv .jv-core .t1{animation:none}}
 </style>
 <script>
@@ -6375,22 +6389,13 @@ root.innerHTML=`
     <div><small>今月の貯金</small><b id="jvSave">—</b></div>
   </div>
   <div class="jv-due"><h3>もうすぐの支払い<span>UPCOMING</span></h3><div id="jvDue"></div></div>
+  <div class="jv-pns" id="jvPns"></div>
 </div>
 <div class="jv-bar">
-  <div class="jv-chips"><button type="button" id="jvRc">${LI('camera')}レシート</button><button type="button" id="jvMore">${LI('layout-grid')}詳細</button></div>
+  <div class="jv-chips"><button type="button" id="jvRc">${LI('camera')}レシート</button><button type="button" id="jvMore">${LI('layout-grid')}メニュー</button></div>
   <form id="jvForm" autocomplete="off"><input id="jvQ" type="text" enterkeyhint="send" placeholder="SoNaに話す　例）ランチ980円" aria-label="SoNaに話しかける"><button type="button" class="mic" id="jvMic" aria-label="声で話す" style="display:none">${LI('mic')}</button><button type="submit" aria-label="送る">${LI('arrow-up')}</button></form>
 </div>`;
 document.body.appendChild(root);
-const menu=document.createElement('div');menu.id='jvMenu';
-menu.innerHTML=`<div class="sh"><h4>DETAILS ・ 詳細</h4>
-  <button class="it" data-to="rec">${LI('pen-line')}<span><b>記録</b><small>手で入力・チャージ・お金の移動・この期間の記録</small></span></button>
-  <button class="it" data-to="wallet">${LI('wallet')}<span><b>お財布の残高チェック</b><small>実際の残高を入れて、アプリと合わせる</small></span></button>
-  <button class="it" data-to="future">${LI('rocket')}<span><b>未来</b><small>貯金の目標・返済・支払い日カレンダー</small></span></button>
-  <button class="it" data-to="home">${LI('layout-dashboard')}<span><b>くわしいホーム</b><small>収支の詳細・支出の内訳・購入シミュレーター</small></span></button>
-  <button class="it" data-to="set">${LI('settings')}<span><b>設定</b><small>月収・固定費・サブスク・支払い方法</small></span></button>
-  <button class="cl" type="button" data-to="close">閉じる</button></div>`;
-document.body.appendChild(menu);
-const back=document.createElement('button');back.id='jvBack';back.type='button';back.setAttribute('aria-label','ジャービス画面に戻る');back.innerHTML='<b></b>';document.body.appendChild(back);
 try{icons();}catch(_){}
 document.body.classList.add('jv');
 
@@ -6455,25 +6460,41 @@ if(SR){const mic=$('jvMic');mic.style.display='grid';let rec=null;
       rec.onend=()=>{rec=null;mic.classList.remove('on');};rec.onerror=()=>{rec=null;mic.classList.remove('on');};
       rec.start();mic.classList.add('on');}catch(_){rec=null;}});}
 
-// ---- 詳細メニュー／戻る ----
-const openMenu=()=>menu.classList.add('on'),closeMenu=()=>menu.classList.remove('on');
-$('jvMore').addEventListener('click',openMenu);
-function goDetail(to){
-  closeMenu();if(to==='close')return;
-  document.body.classList.remove('jv');
-  const tab=to==='wallet'?'set':to;
-  try{showTab(tab);}catch(_){}
-  if(to==='wallet')setTimeout(()=>{const d=$('payBox');if(d){d.open=true;try{d.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}}},450);
-}
-menu.addEventListener('click',e=>{if(e.target===menu){closeMenu();return;}const b=e.target.closest('[data-to]');if(b)goDetail(b.dataset.to);});
-$('jvDue').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)goDetail(b.dataset.to);});
-// 記録・未来・設定にいるときの左下「HOME」ボタンは、ジャービス画面に戻る
-const fb=$('fxBack');if(fb)fb.addEventListener('click',()=>{document.body.classList.add('jv');try{if(typeof P!=='undefined'&&typeof NOWK!=='undefined'&&P!==NOWK){P=NOWK;render();}}catch(_){}update();});
-back.addEventListener('click',()=>{
-  document.body.classList.add('jv');
-  try{if(typeof P!=='undefined'&&typeof NOWK!=='undefined'&&P!==NOWK){P=NOWK;render();}}catch(_){}
-  update();
+// ---- ホームの小さなパネル（記録・未来・ウォレット・設定） ----
+const PN=[['rec','pen-line','記録','出費・チャージ・移動'],['future','rocket','未来','貯金・返済・カレンダー'],['home','wallet','ウォレット','残高・支出の内訳'],['set','settings','設定','予算・固定費・支払い方法']];
+const pns=$('jvPns');
+PN.forEach(([k,ic,t,sub])=>{
+  const tab=$('tab-'+k);const sc=document.createElement('section');sc.className='jv-pn';sc.dataset.k=k;
+  sc.innerHTML=`<button type="button" class="jv-ph" aria-expanded="false">${LI(ic)}<span class="tx"><b>${t}</b><small>${sub}</small></span><i class="chev"></i></button><div class="jv-pb"></div>`;
+  pns.appendChild(sc);
+  if(tab){tab.classList.add('on');sc.querySelector('.jv-pb').appendChild(tab);}
 });
+try{icons();}catch(_){}
+function openPanel(k,scroll){
+  const target=pns.querySelector(`.jv-pn[data-k="${k}"]`);if(!target)return;
+  const willOpen=scroll===false?!target.classList.contains('open'):true;
+  pns.querySelectorAll('.jv-pn').forEach(p=>{const o=p===target&&willOpen;p.classList.toggle('open',o);p.querySelector('.jv-ph').setAttribute('aria-expanded',o?'true':'false');});
+  if(willOpen)setTimeout(()=>{try{target.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}},60);
+}
+pns.addEventListener('click',e=>{const h=e.target.closest('.jv-ph');if(!h)return;
+  const sc=h.parentElement;if(sc.classList.contains('open')){sc.classList.remove('open');h.setAttribute('aria-expanded','false');}else openPanel(sc.dataset.k,true);});
+$('jvMore').addEventListener('click',()=>{try{pns.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}});
+$('jvDue').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)openPanel(b.dataset.to,true);});
+// 今までの「タブを切り替える」呼び出しは、ぜんぶ「そのパネルを開く」に置きかえる
+window.showTab=function(t){if(t==='ai')return;openPanel(t,true);};
+try{showTab=window.showTab;}catch(_){}
+// パネルの一言（いまの画面の数字を読むだけ）
+function sumPanels(){
+  const set=(k,v)=>{const sm=pns.querySelector(`.jv-pn[data-k="${k}"] .tx small`);if(sm&&v&&sm.textContent!==v)sm.textContent=v;};
+  const T=id=>(($(id)||{}).textContent||'').replace(/\s+/g,' ');
+  let x;
+  if((x=/この期間の記録\s*(\d+件)\s*・\s*(¥[\d,]+)/.exec(T('tab-rec'))))set('rec',`この期間 ${x[1]}・${x[2]}`);
+  if((x=/(\d{4}年\d+月)に完済/.exec(T('tab-future'))))set('future',`返済 ${x[1]}に完済`);
+  if((x=/ウォレット合計残高\s*(−?¥[\d,]+)/.exec(T('tab-home'))))set('home',`合計 ${x[1]}`);
+}
+const _r2=window.render;
+window.render=function(){const r=_r2.apply(this,arguments);try{sumPanels();}catch(_){}return r;};
+setTimeout(sumPanels,500);setTimeout(sumPanels,2000);try{sumPanels();}catch(_){}
 })();
 </script>
 <!-- ===== v1.25.0 詳しい画面をまとめる：見出しをタップでたたむ／たたんだままでも要点が見える ===== -->

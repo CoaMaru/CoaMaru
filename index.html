@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.28.0';
+window.APP_VERSION='1.29.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,16 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.28.0';
+const VER='1.29.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.29.0',d:'2026-12-01',t:[
+    'ホームを、写真のスタークHUDみたいな「画面からはみ出す大きな計器盤」にした。指でスワイプして上下左右に見回せる（最初はまん中のコアが見える）',
+    '色をシアン（青緑）の光る色にした。ホログラム窓の中は今まで通り',
+    'コアのまわりに大きな回る輪と赤い目印。左に日付の輪・ゲージ・ウォレット、右に時計の輪・もうすぐの支払い・これからの7日・お金の流れを配置',
+    '一番上の日付バーは、はみ出して全体にひろがる。下に「COAMARU INDUSTRIES」のロゴ']},
   {v:'1.28.0',d:'2026-12-01',t:[
     'ホームを「スタークのHUD」みたいに、いろんな計器が最初から全部見える画面にした',
     '一番上に、給料日(25日)から次の給料日までの日付バー。今日が光って、支払いや出費がある日には赤い点が付く',
@@ -6713,6 +6718,141 @@ function update(){
 const _r=window.render;
 window.render=function(){const r=_r.apply(this,arguments);try{update();}catch(_){}return r;};
 setTimeout(update,600);setTimeout(update,2200);try{update();}catch(_){}
+})();
+</script>
+<!-- ===== v1.29.0 スタークHUD：画面からはみ出す大きな計器盤（指でスワイプして見回す）／シアン ===== -->
+<style>
+#jv .jv-main{display:block!important;overflow:auto!important;padding:0!important;scrollbar-width:none;overscroll-behavior:contain;cursor:grab}
+#jv .jv-main::-webkit-scrollbar{display:none}
+#jv #jvCv{position:relative;width:1260px;height:1010px;filter:hue-rotate(-78deg) saturate(1.35) brightness(1.08)}
+#jv #jvCv>*{position:absolute}
+#jv #jvCv .jv-ambient{position:absolute;inset:0;z-index:0}
+#jv #jvCv .jv-ambient i{width:4px;height:4px}
+#jv #jvCv>svg.cvbg{left:0;top:0;width:1260px;height:960px;overflow:visible;pointer-events:none;z-index:0}
+#jv #jvCv .cvbg .ln{fill:none;stroke:rgba(198,168,255,.55);stroke-width:1.2;stroke-dasharray:6 5;animation:jvdash 3s linear infinite}
+#jv #jvCv .cvbg .ln2{fill:none;stroke:rgba(198,168,255,.22);stroke-width:1}
+#jv #jvCv .cvbg .rg{fill:none;transform-origin:630px 470px}
+#jv #jvCv .cvbg .r1{stroke:rgba(198,168,255,.55);stroke-width:2;stroke-dasharray:2 9;animation:jvspin 90s linear infinite}
+#jv #jvCv .cvbg .r2{stroke:rgba(198,168,255,.35);stroke-width:14;stroke-dasharray:90 30 12 30;animation:jvspin 60s linear infinite reverse}
+#jv #jvCv .cvbg .r3{stroke:rgba(198,168,255,.8);stroke-width:2.5}
+#jv #jvCv .cvbg .red{fill:none;stroke:#ff4f6d;filter:hue-rotate(78deg);opacity:.85;stroke-width:5;stroke-linecap:round;transform-origin:630px 470px;animation:jvspin 26s linear infinite}
+#jv #jvCv .jv-stage{left:420px;top:260px;width:420px;z-index:2}
+#jv #jvCv .jv-core{width:380px}
+#jv #jvCv .jv-sona{left:445px;top:70px;width:370px;z-index:3}
+#jv #jvCv #jvDaysWrap{left:0;top:0;width:1260px;z-index:3}
+#jv #jvCv #jvDaysWrap .jv-days{justify-content:space-between;margin:0;padding:4px 10px 8px}
+#jv #jvCv #jvDaysWrap .jv-days b{font-size:13px;min-width:34px}
+#jv #jvCv #jvDaysWrap .jv-ticker{padding:8px 14px 0;font-size:11px}
+#jv #jvCv #jvGs{left:40px;top:290px;width:340px;gap:4px;z-index:3}
+#jv #jvCv .cw1{left:40px;top:470px;width:340px;z-index:3}
+#jv #jvCv .jv-st{left:40px;top:760px;width:340px;z-index:3}
+#jv #jvCv .jv-due{left:880px;top:250px;width:340px;z-index:3}
+#jv #jvCv .cw2{left:880px;top:790px;width:340px;z-index:3}
+#jv #jvCv .cfc{left:880px;top:490px;width:340px;z-index:3}
+#jv #jvCv .cdt{left:40px;top:70px;width:340px;height:190px;z-index:3;display:flex;align-items:center;gap:16px}
+#jv #jvCv .cck{left:880px;top:70px;width:340px;height:170px;z-index:3;display:flex;align-items:center;gap:16px}
+#jv #jvCv .rg2{position:relative;flex:none;width:150px;height:150px}
+#jv #jvCv .rg2 svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+#jv #jvCv .rg2 .bg{fill:none;stroke:rgba(198,168,255,.2);stroke-width:3}
+#jv #jvCv .rg2 .fg{fill:none;stroke:#c6a8ff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px #c6a8ff)}
+#jv #jvCv .rg2 .tkk{fill:none;stroke:rgba(198,168,255,.5);stroke-width:.8;stroke-dasharray:.5 2.2;transform-origin:50% 50%;animation:jvspin 40s linear infinite}
+#jv #jvCv .rg2 div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Orbitron",sans-serif;text-align:center}
+#jv #jvCv .rg2 div small{font-size:12px;color:#b9acdc;letter-spacing:.14em}
+#jv #jvCv .rg2 div b{font-size:44px;line-height:1.05;text-shadow:0 0 14px rgba(198,168,255,.9)}
+#jv #jvCv .rg2 div b.t{font-size:27px}
+#jv #jvCv .sidetx{font-size:12.5px;color:#cbbde9;line-height:1.8}
+#jv #jvCv .sidetx b{display:block;font:700 15px "Orbitron",sans-serif;color:#fff}
+#jv #jvCv .fcr{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(198,168,255,.18);font-size:12.5px}
+#jv #jvCv .fcr:first-of-type{border-top:0}
+#jv #jvCv .fcr i{display:block;height:6px;border-radius:3px;background:rgba(198,168,255,.14);overflow:hidden;font-style:normal}
+#jv #jvCv .fcr i u{display:block;height:100%;background:linear-gradient(90deg,#7b52e0,#d9c6ff);box-shadow:0 0 6px rgba(160,110,255,.8)}
+#jv #jvCv .fcr b{font:700 12px "Orbitron",sans-serif;color:#eadfff}
+#jv #jvCv .fcr span{color:#9f93bf;font:600 11px "Orbitron",sans-serif}
+#jv #jvCv .logo{left:420px;top:790px;width:420px;text-align:center;z-index:3;font:800 20px "Orbitron",sans-serif;letter-spacing:.34em;color:#d9c6ff;text-shadow:0 0 16px rgba(198,168,255,.9)}
+#jv #jvCv .logo small{display:block;font:500 10px "Orbitron",sans-serif;letter-spacing:.3em;color:#8d80b5;margin-top:6px}
+#jv #jvCv .jv-card,#jv #jvCv .jv-due{backdrop-filter:blur(2px)}
+#jv #jvBig{filter:hue-rotate(78deg)}
+#jv #jvCv .jv-g.hot,#jv #jvCv .jv-wl b.neg,#jv #jvCv .jv-days b.has::after,#jv #jvCv .d.od,#jv #jvCv .d.od b{filter:hue-rotate(78deg)}
+#jv .jv-hint{position:absolute;z-index:4;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 12px;pointer-events:none;font:700 11px "Orbitron",sans-serif;letter-spacing:.1em;color:#8fe9ff;text-shadow:0 0 8px #00c8ff;animation:jvblink 2.4s infinite}
+</style>
+<script>
+(()=>{
+if(window.__jvc2)return;window.__jvc2=1;
+const $=id=>document.getElementById(id);
+const root=$('jv'),main=root&&root.querySelector('.jv-main');if(!main||!$('jvGs'))return;
+const cv=document.createElement('div');cv.id='jvCv';
+// 背景（回路の線・大きな輪）
+const bg=document.createElementNS('http://www.w3.org/2000/svg','svg');bg.setAttribute('class','cvbg');bg.setAttribute('viewBox','0 0 1260 960');
+bg.innerHTML=`<circle class="rg r1" cx="630" cy="470" r="400"/><circle class="rg r2" cx="630" cy="470" r="345"/><circle class="rg r3" cx="630" cy="470" r="300" stroke-dasharray="3 5" style="opacity:.5"/>
+<path class="red" d="M630 100 A370 370 0 0 1 880 190" />
+<path class="ln" d="M380 380H430M380 560H420M840 380H880M840 560H870"/>
+<path class="ln2" d="M0 60H1260M0 930H1260M30 60V930M1230 60V930"/>
+<path class="ln" d="M380 160H410V250M880 160H850V250M210 270V300M1050 250V240M60 880H380V820M1200 880H880V840"/>
+<path class="ln2" d="M390 300H300V460H40M870 330H960V480H1220M390 700H300V770H40M870 690H960V690H1220"/>
+<g fill="none" stroke="rgba(198,168,255,.6)" stroke-width="1.2"><rect x="418" y="780" width="424" height="58"/><path d="M418 780l10 -10h404l10 10"/></g>`;
+cv.appendChild(bg);
+// 漂う光
+const amb=document.createElement('div');amb.className='jv-ambient';
+for(let i=0;i<46;i++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.top=(20+Math.random()*80)+'%';d.style.animationDelay=(-Math.random()*10)+'s';d.style.animationDuration=(6+Math.random()*9)+'s';amb.appendChild(d);}
+cv.appendChild(amb);
+// 既存の部品をキャンバスに引っ越し
+const stripWrap=$('jvDays2').parentElement;stripWrap.id='jvDaysWrap';
+const hud=$('jvGs').parentElement;
+const waveCard=$('jvWave').closest('.jv-card'),walCard=$('jvWl').closest('.jv-card');
+waveCard.classList.add('cw2');walCard.classList.add('cw1');
+const stage=$('jvStage'),sona=$('jvSona'),st=main.querySelector('.jv-st'),due=main.querySelector('.jv-due');
+const oldAmb=root.querySelector(':scope > .jv-ambient');if(oldAmb)oldAmb.remove();
+// 新しい計器（日付の輪・時計の輪・今週の予定）
+const dt=document.createElement('div');dt.className='cdt';
+dt.innerHTML=`<div class="rg2"><svg viewBox="0 0 36 36"><circle class="tkk" cx="18" cy="18" r="17.4"/><circle class="bg" cx="18" cy="18" r="15.9155"/><circle class="fg" id="cvMon" cx="18" cy="18" r="15.9155" stroke-dasharray="0 100"/></svg><div><small id="cvMo">—</small><b id="cvDay">—</b></div></div><div class="sidetx"><span id="cvWk"></span><b id="cvPay">—</b>給料日まで</div>`;
+const ck=document.createElement('div');ck.className='cck';
+ck.innerHTML=`<div class="rg2"><svg viewBox="0 0 36 36"><circle class="tkk" cx="18" cy="18" r="17.4"/><circle class="bg" cx="18" cy="18" r="15.9155"/><circle class="fg" id="cvSec" cx="18" cy="18" r="15.9155" stroke-dasharray="0 100"/></svg><div><small>TIME</small><b class="t" id="cvClk">—</b></div></div><div class="sidetx"><b id="cvIn">—</b>利用可能額<br><span id="cvOw"></span></div>`;
+const fc=document.createElement('div');fc.className='jv-card cfc';
+fc.innerHTML=`<h3>これからの7日<span>FORECAST</span></h3><div id="cvFc"></div>`;
+const logo=document.createElement('div');logo.className='logo';logo.innerHTML='COAMARU<br>INDUSTRIES<small>J.A.R.V.I.S. ・ MARU × KOKOA</small>';
+[stripWrap,sona,stage,$('jvGs'),walCard,st,due,fc,waveCard,dt,ck,logo,hud].forEach(e=>cv.appendChild(e));
+main.insertBefore(cv,main.firstChild);
+// 見回せるヒント
+const hint=document.createElement('div');hint.className='jv-hint';hint.innerHTML='<span>◀ 指でスワイプ</span><span>見回せるよ ▶</span>';root.appendChild(hint);
+setTimeout(()=>hint.remove(),9000);
+// 最初はコアが真ん中に来るように
+const center=()=>{main.scrollLeft=630-main.clientWidth/2;main.scrollTop=Math.max(0,60);};
+center();setTimeout(center,300);setTimeout(center,1200);
+// マウスでもドラッグで見回せる
+let dr=null;main.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.closest('button,a,input'))return;dr={x:e.clientX,y:e.clientY,l:main.scrollLeft,t:main.scrollTop};});
+window.addEventListener('pointermove',e=>{if(!dr)return;main.scrollLeft=dr.l-(e.clientX-dr.x);main.scrollTop=dr.t-(e.clientY-dr.y);});
+window.addEventListener('pointerup',()=>dr=null);
+// 数字の更新
+const man=n=>Math.abs(n)>=10000?(n<0?'−':'')+'¥'+(Math.abs(n)/10000).toFixed(1).replace(/\.0$/,'')+'万':(n<0?'−':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const WK=['日','月','火','水','木','金','土'];
+function tick(){
+  try{
+    const n=new Date(),pad=x=>String(x).padStart(2,'0');
+    $('cvClk').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
+    $('cvSec').setAttribute('stroke-dasharray',(n.getSeconds()/60*100).toFixed(1)+' 100');
+  }catch(_){}
+}
+function upd(){
+  try{
+    const n=new Date();
+    $('cvMo').textContent=(n.getMonth()+1)+'月';$('cvDay').textContent=n.getDate();
+    $('cvWk').textContent=WK[n.getDay()]+'曜日';
+    $('cvMon').setAttribute('stroke-dasharray',(n.getDate()/new Date(n.getFullYear(),n.getMonth()+1,0).getDate()*100).toFixed(1)+' 100');
+    const d=$('jvDays');if(d)$('cvPay').textContent=d.textContent;
+    $('cvIn').textContent=($('jvBig')||{}).textContent||'—';
+    const c=calc();$('cvOw').textContent=c.creditOwed>0?'未払い '+man(c.creditOwed)+' 引き済み':'';
+    // 7日予定
+    const L=dueList().L||[];const days=[];
+    for(let i=0;i<7;i++){const dd=new Date(n.getFullYear(),n.getMonth(),n.getDate()+i);days.push({dd,sum:0});}
+    L.filter(x=>!isPaid(x.pk)).forEach(x=>{const k=Math.round((x.date-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);if(k>=0&&k<7)days[k].sum+=+x.a||0;});
+    const mx=Math.max(1,...days.map(x=>x.sum));
+    const html=days.map((x,i)=>`<div class="fcr"><span>${i===0?'今日':(x.dd.getMonth()+1)+'/'+x.dd.getDate()}</span><i><u style="width:${x.sum?Math.max(5,x.sum/mx*100):0}%"></u></i><b>${x.sum?man(x.sum):'—'}</b></div>`).join('');
+    const f=$('cvFc');if(f&&f.dataset.h!==html){f.innerHTML=html;f.dataset.h=html;}
+  }catch(e){console.error('cv',e);}
+}
+tick();setInterval(tick,1000);
+const _r=window.render;window.render=function(){const r=_r.apply(this,arguments);try{upd();}catch(_){}return r;};
+setTimeout(upd,700);setTimeout(upd,2400);try{upd();}catch(_){}
 })();
 </script>
 </body>

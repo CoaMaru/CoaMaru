@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.27.0';
+window.APP_VERSION='1.28.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,17 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.27.0';
+const VER='1.28.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.28.0',d:'2026-12-01',t:[
+    'ホームを「スタークのHUD」みたいに、いろんな計器が最初から全部見える画面にした',
+    '一番上に、給料日(25日)から次の給料日までの日付バー。今日が光って、支払いや出費がある日には赤い点が付く',
+    'コアの下に丸いゲージ4つ（生活費・ガソリン・期間の経過・後払いの未払い）。使いすぎるとピンクに変わる',
+    '「お金の流れ」の波形グラフ（1日ごとの出費）と、「ウォレット」一覧（残高のバー付き）を追加',
+    '背景に光の粒がふわふわ漂う。ノードをタップして開く窓は今まで通り']},
   {v:'1.27.0',d:'2026-12-01',t:[
     'ホームをもっと未来的にした。丸いコアのまわりに「REC・FUTURE・WALLET・SYSTEM」の4つのノードが浮かんで、光る線でつながる',
     'ノードをタップすると、画面いっぱいの半透明のホログラム窓がスッと開く（スキャンの光が流れる）。✕で閉じる',
@@ -6598,6 +6604,115 @@ document.addEventListener('click',e=>{
 const _r=window.render;
 window.render=function(){const r=_r.apply(this,arguments);try{setup();}catch(_){}return r;};
 setTimeout(setup,400);setTimeout(setup,1800);try{setup();}catch(_){}
+})();
+</script>
+<!-- ===== v1.28.0 スタークHUD風：日付ストリップ／ゲージ／お金の流れ波形／ウォレット一覧／漂う光 ===== -->
+<style>
+#jv .jv-ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#jv .jv-ambient i{position:absolute;width:3px;height:3px;border-radius:50%;background:#c6a8ff;box-shadow:0 0 8px 2px rgba(190,150,255,.7);opacity:0;animation:jvdrift 9s linear infinite}
+@keyframes jvdrift{0%{transform:translateY(40px);opacity:0}15%{opacity:.8}85%{opacity:.5}100%{transform:translateY(-120px);opacity:0}}
+#jv .jv-top,#jv .jv-main,#jv .jv-bar{position:relative;z-index:1}
+#jv .jv-days{display:flex;gap:2px;overflow-x:auto;padding:2px 2px 8px;margin:0 -4px;scrollbar-width:none;border-bottom:1px solid rgba(198,168,255,.25)}
+#jv .jv-days::-webkit-scrollbar{display:none}
+#jv .jv-days b{flex:0 0 auto;min-width:30px;text-align:center;font:600 11px/1 "Orbitron",sans-serif;color:#7d71a3;padding:7px 0 6px;position:relative;letter-spacing:.04em}
+#jv .jv-days b.pay{color:#ffd9ad}
+#jv .jv-days b.has::after{content:'';position:absolute;left:50%;bottom:-1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ff7aa8;box-shadow:0 0 6px #ff7aa8}
+#jv .jv-days b.now{color:#fff;background:linear-gradient(180deg,rgba(190,150,255,.5),rgba(190,150,255,.08));box-shadow:inset 0 2px 0 #c6a8ff,0 0 16px rgba(170,120,255,.5);border-radius:3px}
+#jv .jv-days b.past{color:#4d4570}
+#jv .jv-ticker{display:flex;justify-content:space-between;font:600 9.5px/1 "Orbitron",sans-serif;letter-spacing:.14em;color:#8d80b5;margin:-4px 0 -4px}
+#jv .jv-ticker span:first-child::before{content:'●';color:#7dffd0;margin-right:6px;animation:jvblink 1.6s infinite}
+@keyframes jvblink{50%{opacity:.2}}
+#jv .jv-gauges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#jv .jv-g{position:relative;text-align:center}
+#jv .jv-g svg{width:100%;max-width:78px;display:block;margin:0 auto;transform:rotate(-90deg);overflow:visible}
+#jv .jv-g .bg{fill:none;stroke:rgba(198,168,255,.16);stroke-width:2.6}
+#jv .jv-g .fg{fill:none;stroke:url(#jvg2);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1s ease;filter:drop-shadow(0 0 2px rgba(190,150,255,.9))}
+#jv .jv-g.hot .fg{stroke:#ff5f8f;filter:drop-shadow(0 0 3px #ff5f8f)}
+#jv .jv-g .tk{fill:none;stroke:rgba(198,168,255,.4);stroke-width:.6;stroke-dasharray:.4 1.7;transform-origin:50% 50%;animation:jvspin 30s linear infinite}
+#jv .jv-g em{position:absolute;left:0;right:0;top:0;aspect-ratio:1;max-width:78px;margin:0 auto;display:flex;align-items:center;justify-content:center;font:700 13px "Orbitron",sans-serif;font-style:normal;color:#f3edff}
+#jv .jv-g em small{font-size:8px;opacity:.7;margin-left:1px}
+#jv .jv-g span{display:block;font-size:10.5px;color:#b9acdc;margin-top:4px}
+#jv .jv-g b{display:block;font:700 11px "Orbitron",sans-serif;color:#eadfff;margin-top:1px}
+#jv .jv-card{position:relative;padding:12px 14px 12px;background:linear-gradient(180deg,rgba(190,155,255,.07),rgba(190,155,255,.02));clip-path:polygon(0 10px,10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);box-shadow:inset 0 0 0 1px rgba(198,168,255,.28)}
+#jv .jv-card h3{margin:0 0 8px;display:flex;justify-content:space-between;font-size:12.5px;color:#d9c6ff}
+#jv .jv-card h3 span{font:500 9.5px "Orbitron",sans-serif;letter-spacing:.16em;color:#8d80b5}
+#jv .jv-wave{display:flex;align-items:flex-end;gap:2px;height:64px}
+#jv .jv-wave i{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:linear-gradient(180deg,#d9c6ff,#7b52e0);box-shadow:0 0 6px rgba(160,110,255,.6);transition:height .8s ease}
+#jv .jv-wave i.z{background:rgba(198,168,255,.2);box-shadow:none}
+#jv .jv-wave i.td{background:linear-gradient(180deg,#fff,#ffb7d6)}
+#jv .jv-wave-l{display:flex;justify-content:space-between;font:500 9px "Orbitron",sans-serif;color:#7d71a3;margin-top:5px;letter-spacing:.06em}
+#jv .jv-wl{display:flex;flex-direction:column;gap:9px}
+#jv .jv-wl div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px}
+#jv .jv-wl div b{font:700 12.5px "Orbitron",sans-serif;color:#f3edff}
+#jv .jv-wl div b.neg{color:#ff7a9c}
+#jv .jv-wl div u{grid-column:1/-1;display:block;height:3px;border-radius:2px;background:rgba(198,168,255,.14);overflow:hidden;text-decoration:none}
+#jv .jv-wl div u i{display:block;height:100%;background:linear-gradient(90deg,#7b52e0,#d9c6ff);box-shadow:0 0 6px rgba(160,110,255,.7)}
+#jv .jv-2{display:grid;grid-template-columns:1fr;gap:14px}
+@media(prefers-reduced-motion:reduce){#jv .jv-ambient i,#jv .jv-g .tk,#jv .jv-ticker span:first-child::before{animation:none}}
+</style>
+<script>
+(()=>{
+if(window.__jvh)return;window.__jvh=1;
+const $=id=>document.getElementById(id);
+const root=$('jv'),main=root&&root.querySelector('.jv-main');if(!main)return;
+// 漂う光
+const amb=document.createElement('div');amb.className='jv-ambient';
+for(let i=0;i<16;i++){const d=document.createElement('i');d.style.left=(Math.random()*100)+'%';d.style.top=(30+Math.random()*70)+'%';d.style.animationDelay=(-Math.random()*9)+'s';d.style.animationDuration=(7+Math.random()*7)+'s';amb.appendChild(d);}
+root.insertBefore(amb,root.firstChild);
+// 日付ストリップ＋ステータス行
+const strip=document.createElement('div');strip.innerHTML='<div class="jv-ticker"><span>SYS ONLINE</span><span id="jvTk"></span></div><div class="jv-days" id="jvDays2"></div>';
+main.insertBefore(strip,main.firstChild);
+// ゲージ・波形・ウォレット
+const hud=document.createElement('div');hud.className='jv-2';
+hud.innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="jvg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#ffd9ad"/></linearGradient></defs></svg>
+<div class="jv-gauges" id="jvGs"></div>
+<div class="jv-card"><h3>お金の流れ<span>SPEND FLOW</span></h3><div class="jv-wave" id="jvWave"></div><div class="jv-wave-l"><span id="jvW1"></span><span id="jvW2"></span></div></div>
+<div class="jv-card"><h3>ウォレット<span>WALLETS</span></h3><div class="jv-wl" id="jvWl"></div></div>`;
+const dueBox=main.querySelector('.jv-due');main.insertBefore(hud,dueBox);
+const yen2=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+const man=n=>Math.abs(n)>=10000?(n<0?'−':'')+'¥'+(Math.abs(n)/10000).toFixed(1).replace(/\.0$/,'')+'万':yen2(n);
+function periodRange(){const [y,m]=NOWK.split('-').map(Number);return [new Date(y,m-1,25),new Date(y,m,25)];}
+function gauge(label,pct,val,hot){
+  const p=Math.max(0,Math.min(100,pct));
+  return `<div class="jv-g ${hot?'hot':''}"><svg viewBox="0 0 36 36"><circle class="tk" cx="18" cy="18" r="17.2"/><circle class="bg" cx="18" cy="18" r="15.9155"/><circle class="fg" cx="18" cy="18" r="15.9155" data-p="${p.toFixed(1)}"/></svg><em>${Math.round(pct)}<small>%</small></em><span>${label}</span><b>${val}</b></div>`;
+}
+let last='';
+function update(){
+  try{
+    const c=calc(),[a,z]=periodRange(),now=new Date(),day=86400000;
+    const ndays=Math.round((z-a)/day),el=Math.min(ndays,Math.max(0,Math.floor((now-a)/day)+1));
+    // ストリップ
+    const ex=(c.exList||[]).filter(e=>e&&e.date);
+    const byDay={};ex.forEach(e=>{const k=String(e.date).slice(0,10);byDay[k]=(byDay[k]||0)+(+e.amount||0);});
+    const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    let h='';for(let i=0;i<ndays;i++){const d=new Date(a.getTime()+i*day),k=fmt(d);const cls=[fmt(now)===k?'now':'',d<new Date(now.getFullYear(),now.getMonth(),now.getDate())?'past':'',d.getDate()===25?'pay':'',byDay[k]?'has':''].filter(Boolean).join(' ');h+=`<b class="${cls}">${String(d.getDate()).padStart(2,'0')}</b>`;}
+    const ds=$('jvDays2');if(ds&&ds.dataset.h!==h){ds.innerHTML=h;ds.dataset.h=h;const n=ds.querySelector('.now');if(n)ds.scrollLeft=n.offsetLeft-ds.clientWidth/2+15;}
+    const tk=$('jvTk');if(tk)tk.textContent=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}  v${window.APP_VERSION}`;
+    // ゲージ
+    let lim=0;[S.methods.me,S.methods.ko].forEach(L=>(L||[]).forEach(m=>{if(isCredit(m))lim+=+m.limit||0;}));
+    const lv=+c.living||0,lb=+c.lb||0,gu=+c.gasUsed||0,gb=+c.gb||0,ow=+c.creditOwed||0;
+    const G=gauge('生活費',lb?lv/lb*100:0,man(lb-lv)+' 残',lb&&lv>lb)+gauge('ガソリン',gb?gu/gb*100:0,man(gb-gu)+' 残',gb&&gu>gb)+gauge('期間',el/ndays*100,`${el}/${ndays}日`,false)+gauge('未払い',lim?ow/lim*100:(ow?100:0),man(ow),false);
+    const gs=$('jvGs');if(gs&&gs.dataset.h!==G){gs.innerHTML=G;gs.dataset.h=G;requestAnimationFrame(()=>gs.querySelectorAll('.fg').forEach(f=>f.style.strokeDasharray=f.dataset.p+' 100'));}
+    // 波形
+    const vals=[];for(let i=0;i<ndays;i++){const k=fmt(new Date(a.getTime()+i*day));vals.push(byDay[k]||0);}
+    const mx=Math.max(1,...vals),tdI=el-1;
+    const W=vals.map((v,i)=>`<i class="${v?'':'z'} ${i===tdI?'td':''}" style="height:${v?Math.max(6,v/mx*100):4}%"></i>`).join('');
+    const w=$('jvWave');if(w&&w.dataset.h!==W){w.innerHTML=W;w.dataset.h=W;}
+    const w1=$('jvW1'),w2=$('jvW2'),tot=vals.reduce((x,y)=>x+y,0);
+    if(w1)w1.textContent=`${a.getMonth()+1}/${a.getDate()}`;if(w2)w2.textContent=`合計 ${man(tot)}　→ ${z.getMonth()+1}/${z.getDate()-1}`;
+    // ウォレット
+    const rows=[];[['マル',S.methods.me],['心愛',S.methods.ko]].forEach(([o,L])=>(L||[]).forEach(m=>{
+      if(isCredit(m)){const u=+usedOf(m,o)||0,l=+m.limit||0;rows.push({n:`${o==='マル'?'MARU':'KOKOA'}・${m.name}`,v:l?l-u:-u,pct:l?(l-u)/l*100:0,tag:'残り'});}
+      else{const b=balOf(m,o);if(b!==null&&b!==undefined&&!isNaN(b))rows.push({n:`${o==='マル'?'MARU':'KOKOA'}・${m.name}`,v:b,pct:null});}
+    }));
+    const mxv=Math.max(1,...rows.map(r=>Math.abs(r.v)));
+    const shown=rows.filter(r=>Math.abs(r.v)>=1||r.pct!==null);const WL=(shown.length?shown:rows).slice(0,10).map(r=>`<div><span>${r.n}</span><b class="${r.v<0?'neg':''}">${yen2(r.v)}</b><u><i style="width:${Math.max(2,Math.min(100,r.pct!==null?r.pct:Math.abs(r.v)/mxv*100))}%"></i></u></div>`).join('');
+    const wl=$('jvWl');if(wl&&wl.dataset.h!==WL){wl.innerHTML=WL||'<span style="color:#8d80b5;font-size:12px">ウォレットがまだありません</span>';wl.dataset.h=WL;}
+  }catch(e){console.error('hud',e);}
+}
+const _r=window.render;
+window.render=function(){const r=_r.apply(this,arguments);try{update();}catch(_){}return r;};
+setTimeout(update,600);setTimeout(update,2200);try{update();}catch(_){}
 })();
 </script>
 </body>

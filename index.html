@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.26.0';
+window.APP_VERSION='1.27.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,15 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.26.0';
+const VER='1.27.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.27.0',d:'2026-12-01',t:[
+    'ホームをもっと未来的にした。丸いコアのまわりに「REC・FUTURE・WALLET・SYSTEM」の4つのノードが浮かんで、光る線でつながる',
+    'ノードをタップすると、画面いっぱいの半透明のホログラム窓がスッと開く（スキャンの光が流れる）。✕で閉じる',
+    '下に並んでいた四角いパネルはなくした。中身（記録・未来・ウォレット・設定）はそのまま使える']},
   {v:'1.26.0',d:'2026-12-01',t:[
     'タブをなくして、全部ホーム画面で使えるようにした。ホームの下に「記録」「未来」「ウォレット」「設定」が小さなパネルで並び、タップするとその場で大きく開く（ほかは小さいまま）',
     'パネルを開くと、今までの画面の中身（出費の記録・目標・残高の直し方・設定の保存など）がそのまま使える。データや計算は変えていない',
@@ -6332,6 +6336,36 @@ body.jv #jv{display:flex}
 #jv form button.mic{background:rgba(190,155,255,.1);color:#e6d6ff;box-shadow:inset 0 0 0 1.5px rgba(180,140,255,.5)}
 #jv form button.mic.on{background:#ff5577;color:#fff;box-shadow:0 0 18px rgba(255,85,119,.6)}
 #jv form button svg{width:20px;height:20px}
+/* ===== v1.27 ホログラム風：コアのまわりに4つのノード／タップで半透明ウィンドウが開く ===== */
+#jv .jv-stage{position:relative;width:100%;flex:none;padding:10px 0}
+#jv .jv-links{position:absolute;inset:10px 0;width:100%;height:calc(100% - 20px);pointer-events:none;overflow:visible}
+#jv .jv-links line{stroke:rgba(198,168,255,.4);stroke-width:.5;stroke-dasharray:1.5 1.5;vector-effect:non-scaling-stroke;animation:jvdash 2s linear infinite}
+@keyframes jvdash{to{stroke-dashoffset:-6}}
+#jv .jv-br{position:absolute;width:16px;height:16px;border:2px solid #c6a8ff;opacity:.8;pointer-events:none}
+#jv .jv-br.a{left:0;top:0;border-right:0;border-bottom:0}#jv .jv-br.b{right:0;top:0;border-left:0;border-bottom:0}
+#jv .jv-br.c{left:0;bottom:0;border-right:0;border-top:0}#jv .jv-br.d{right:0;bottom:0;border-left:0;border-top:0}
+#jv .jv-node{position:absolute;z-index:3;width:64px;height:64px;border-radius:50%;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#eadfff;font:700 10px/1 "Orbitron","Murecho",sans-serif;letter-spacing:.08em;background:radial-gradient(circle at 35% 30%,rgba(200,170,255,.3),rgba(40,22,80,.85));box-shadow:inset 0 0 0 1.5px rgba(198,168,255,.65),0 0 18px rgba(150,100,255,.45);-webkit-tap-highlight-color:transparent;animation:jvfloat 4s ease-in-out infinite}
+#jv .jv-node svg{width:22px;height:22px;color:#d9c6ff}
+#jv .jv-node small{font:500 9.5px/1 "Murecho",sans-serif;color:#b9acdc;letter-spacing:0}
+#jv .jv-node::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px dashed rgba(198,168,255,.4);animation:jvspin 18s linear infinite}
+#jv .jv-node:active{transform:scale(.94)}
+#jv .jv-node.n1{left:0;top:6px}#jv .jv-node.n2{right:0;top:6px;animation-delay:-1s}
+#jv .jv-node.n3{left:0;bottom:6px;animation-delay:-2s}#jv .jv-node.n4{right:0;bottom:6px;animation-delay:-3s}
+@keyframes jvfloat{50%{transform:translateY(-4px)}}
+/* パネルは、ふだんは見えない。開くと画面いっぱいのホログラム窓になる */
+#jv .jv-pns{display:block;margin:0;height:0}
+#jv .jv-pn:not(.open){display:none}
+#jv .jv-pn.open{position:fixed;inset:calc(92px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));z-index:70;display:flex;flex-direction:column;grid-column:auto;border-radius:0;clip-path:polygon(0 18px,18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%);background:linear-gradient(180deg,rgba(24,12,52,.98),rgba(10,6,24,.99));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:none;animation:jvwin .32s cubic-bezier(.2,.8,.2,1)}
+#jv .jv-pn.open::before{content:'';position:absolute;inset:0;border:1.5px solid rgba(198,168,255,.7);clip-path:inherit;pointer-events:none;z-index:2}
+#jv .jv-pn.open::after{content:'';position:absolute;left:0;right:0;height:60px;top:-60px;background:linear-gradient(180deg,transparent,rgba(198,168,255,.16),transparent);pointer-events:none;z-index:1;animation:jvscan 4.5s linear infinite}
+@keyframes jvscan{to{top:100%}}
+@keyframes jvwin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+#jv .jv-pn.open .jv-ph{flex:none;padding:16px 18px 12px;border-bottom:1px solid rgba(198,168,255,.25)}
+#jv .jv-pn.open .jv-ph .tx b{font:700 15px "Orbitron","Murecho",sans-serif;letter-spacing:.1em}
+#jv .jv-pn.open .jv-ph .chev::before{content:'✕';font-size:13px}
+#jv .jv-pns .jv-pn.open{background:linear-gradient(180deg,rgba(24,12,52,.96),rgba(10,6,24,.98))}
+#jv .jv-pns .jv-pn.open .jv-ph .chev::before{content:'✕'}
+#jv .jv-pn.open .jv-pb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 6px 20px}
 /* ホームの中の小さなパネル（タップで大きく開く） */
 #jv .jv-pn{scroll-margin-top:96px}
 #jv .jv-pns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
@@ -6374,6 +6408,7 @@ root.innerHTML=`
     <span class="jv-orb"><i></i><b></b></span>
     <span class="jv-sl"><small>SoNa</small><span id="jvLine"></span></span>
   </button>
+  <div class="jv-stage" id="jvStage"><svg class="jv-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg><i class="jv-br a"></i><i class="jv-br b"></i><i class="jv-br c"></i><i class="jv-br d"></i>
   <div class="jv-core">
     <svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="jvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#ffd9ad"/></linearGradient></defs>
       <g class="t1"><circle cx="100" cy="100" r="97" fill="none" stroke="rgba(198,168,255,.45)" stroke-width="2" stroke-dasharray="1 6"/></g>
@@ -6382,6 +6417,7 @@ root.innerHTML=`
       <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(198,168,255,.3)" stroke-width="1"/>
     </svg>
     <div class="jv-in"><small>BALANCE ・ 利用可能額</small><div class="big" id="jvBig">—</div><div class="sub" id="jvSub"></div></div>
+  </div>
   </div>
   <div class="jv-st">
     <div><small>1日あたり</small><b id="jvPer">—</b></div>
@@ -6392,7 +6428,7 @@ root.innerHTML=`
   <div class="jv-pns" id="jvPns"></div>
 </div>
 <div class="jv-bar">
-  <div class="jv-chips"><button type="button" id="jvRc">${LI('camera')}レシート</button><button type="button" id="jvMore">${LI('layout-grid')}メニュー</button></div>
+  <div class="jv-chips"><button type="button" id="jvRc">${LI('camera')}レシート</button><button type="button" id="jvMore">${LI('layout-grid')}財布</button></div>
   <form id="jvForm" autocomplete="off"><input id="jvQ" type="text" enterkeyhint="send" placeholder="SoNaに話す　例）ランチ980円" aria-label="SoNaに話しかける"><button type="button" class="mic" id="jvMic" aria-label="声で話す" style="display:none">${LI('mic')}</button><button type="submit" aria-label="送る">${LI('arrow-up')}</button></form>
 </div>`;
 document.body.appendChild(root);
@@ -6470,15 +6506,24 @@ PN.forEach(([k,ic,t,sub])=>{
   if(tab){tab.classList.add('on');sc.querySelector('.jv-pb').appendChild(tab);}
 });
 try{icons();}catch(_){}
+const NODES=[['rec','pen-line','REC','記録','n1',[17,12]],['future','rocket','FUTURE','未来','n2',[83,12]],['home','wallet','WALLET','財布','n3',[17,88]],['set','settings','SYSTEM','設定','n4',[83,88]]];
+const stage=$('jvStage'),lk=stage.querySelector('.jv-links');
+NODES.forEach(([k,ic,en,jp,cl,pt])=>{
+  const b=document.createElement('button');b.type='button';b.className='jv-node '+cl;b.dataset.k=k;
+  b.innerHTML=`${LI(ic)}<span>${en}</span><small>${jp}</small>`;stage.appendChild(b);
+  b.addEventListener('click',()=>openPanel(k,true));
+  lk.insertAdjacentHTML('beforeend',`<line x1="${pt[0]}" y1="${pt[1]}" x2="50" y2="50"/>`);
+});
+try{icons();}catch(_){}
 function openPanel(k,scroll){
   const target=pns.querySelector(`.jv-pn[data-k="${k}"]`);if(!target)return;
   const willOpen=scroll===false?!target.classList.contains('open'):true;
   pns.querySelectorAll('.jv-pn').forEach(p=>{const o=p===target&&willOpen;p.classList.toggle('open',o);p.querySelector('.jv-ph').setAttribute('aria-expanded',o?'true':'false');});
-  if(willOpen)setTimeout(()=>{try{target.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}},60);
+  if(willOpen){const pb=target.querySelector('.jv-pb');if(pb)pb.scrollTop=0;}
 }
 pns.addEventListener('click',e=>{const h=e.target.closest('.jv-ph');if(!h)return;
   const sc=h.parentElement;if(sc.classList.contains('open')){sc.classList.remove('open');h.setAttribute('aria-expanded','false');}else openPanel(sc.dataset.k,true);});
-$('jvMore').addEventListener('click',()=>{try{pns.scrollIntoView({behavior:'smooth',block:'start'});}catch(_){}});
+$('jvMore').addEventListener('click',()=>openPanel('home',true));
 $('jvDue').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)openPanel(b.dataset.to,true);});
 // 今までの「タブを切り替える」呼び出しは、ぜんぶ「そのパネルを開く」に置きかえる
 window.showTab=function(t){if(t==='ai')return;openPanel(t,true);};

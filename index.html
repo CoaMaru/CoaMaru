@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#d9c6ff;text-shadow:0 0 10px rgba(180,140,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.30.0';
+window.APP_VERSION='1.31.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,15 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.30.0';
+const VER='1.31.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.31.0',d:'2026-12-04',t:[
+    '横画面をやめて、たて画面にもどした（画面の自動回転もなし）',
+    '円のところ（まん中のコア・4つのノード・日付と時計の輪・ゲージ）はそのまま残した',
+    'まわりの四角いカード（ウォレット・今日の数字3つ・もうすぐの支払い・これからの予定・お金の流れ・ロゴ）はなくした。中身は、下のノードをタップして開く窓の中で見られる']},
   {v:'1.30.0',d:'2026-12-01',t:[
     'アプリを開いたら横画面で表示されるようにした。スマホをたてに持っていても、画面が自動で横向きになる（Androidにインストールした場合は本当の横画面になる）',
     'はみ出して見回す形をやめて、今と同じ配置のまま、横画面の1画面にぴったり収まるようにした（スクロール・スワイプなし）',
@@ -6860,69 +6864,49 @@ const _r=window.render;window.render=function(){const r=_r.apply(this,arguments)
 setTimeout(upd,700);setTimeout(upd,2400);try{upd();}catch(_){}
 })();
 </script>
-<!-- ===== v1.30.0 横画面：開いたら横向きで、はみ出さず1画面にぴったり収まる ===== -->
+<!-- ===== v1.31.0 たて画面にもどす：円だけ残して、まわりの四角いカードをなくす ===== -->
 <style>
-/* たて持ちのときは、アプリぜんぶを90度まわして横画面にする（iPhoneでも効く） */
-@media (orientation:portrait){
-  html.cmland,html.cmland body{overflow:hidden!important}
-  html.cmland body{min-height:0!important;max-height:none!important;margin:0!important;position:fixed!important;top:0;left:0;width:100vh!important;height:100vw!important;width:100dvh!important;height:100dvw!important;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg)}
-}
-html.cmland #jv{height:auto!important;inset:0!important}
 #jv .jv-top{display:none!important}
 #jv .jv-main{position:absolute!important;inset:0!important;overflow:hidden!important;overflow:clip!important;cursor:default}
-#jv #jvCv{position:absolute!important;left:0;top:0;width:1280px;height:680px;transform-origin:0 0}
-#jv #jvCv .cvbg .rg,#jv #jvCv .cvbg .red{transform-origin:640px 310px}
-#jv #jvCv>svg.cvbg{width:1280px;height:680px}
-#jv #jvCv #jvDaysWrap{width:1280px}
-#jv #jvCv .jv-sona{left:450px;top:44px;width:380px}
-#jv #jvCv .jv-stage{left:430px;top:104px;width:420px}
-#jv #jvCv .cdt{left:20px;top:46px;width:360px;height:140px}
-#jv #jvCv .cdt .rg2,#jv #jvCv .cck .rg2{width:128px;height:128px}
-#jv #jvCv .rg2 div b{font-size:38px}
-#jv #jvCv .rg2 div b.t{font-size:24px}
-#jv #jvCv #jvGs{left:20px;top:192px;width:360px}
-#jv #jvCv .cw1{left:20px;top:318px;width:360px}
-#jv #jvCv .cw1 .jv-wl div:nth-child(n+5){display:none}
-#jv #jvCv .jv-st{left:20px;top:486px;width:360px}
-#jv #jvCv .cck{left:900px;top:46px;width:360px;height:140px}
-#jv #jvCv .jv-due{left:900px;top:192px;width:360px}
-#jv #jvCv .cfc{left:900px;top:404px;width:360px}
-#jv #jvCv .cfc .fcr:nth-child(n+5){display:none}
-#jv #jvCv .cw2{left:900px;top:568px;width:360px}
-#jv #jvCv .cw2 .jv-wave{height:26px}
-#jv #jvCv .cw2 h3{margin-bottom:4px}
-#jv #jvCv .cw2{padding-top:8px;padding-bottom:8px}
-#jv #jvCv .logo{left:430px;top:636px;width:420px;font-size:14px;letter-spacing:.3em}
-#jv #jvCv .logo small{margin-top:3px}
-#jv #jvCv>.jv-bar{left:430px;top:528px;width:420px;padding:0;background:none;z-index:4}
-#jv #jvCv>.jv-bar .jv-chips{margin-bottom:6px}
-#jv .jv-pns .jv-pn.open,#jv .jv-pn.open{inset:60px 12px 12px!important}
+#jv #jvCv{position:absolute!important;left:0;top:0;width:390px;height:850px;transform-origin:0 0}
+#jv #jvCv>svg.cvbg{width:390px;height:850px}
+#jv #jvCv .cvbg .rg,#jv #jvCv .cvbg .red{transform-origin:195px 300px}
+/* 四角いカードは全部やめる */
+#jv #jvCv .cw1,#jv #jvCv .cw2,#jv #jvCv .cfc,#jv #jvCv .jv-st,#jv #jvCv .jv-due,#jv #jvCv .logo,#jv #jvCv .sidetx,#jv #jvCv .jv-ticker+*:empty{display:none!important}
+#jv #jvCv #jvDaysWrap{left:0;top:0;width:390px}
+#jv #jvCv #jvDaysWrap .jv-days{padding:2px 4px 6px;gap:0;justify-content:space-between}
+#jv #jvCv #jvDaysWrap .jv-days b{min-width:0;flex:1;font-size:8.5px;padding:6px 0 5px;letter-spacing:0}
+#jv #jvCv #jvDaysWrap .jv-ticker{padding:8px 12px 0;font-size:9px}
+#jv #jvCv .jv-sona{left:20px;top:60px;width:350px}
+#jv #jvCv .jv-stage{left:0;top:130px;width:390px}
+#jv #jvCv .jv-core{width:290px}
+#jv #jvCv .cdt{left:20px;top:490px;width:170px;height:130px;justify-content:center}
+#jv #jvCv .cck{left:200px;top:490px;width:170px;height:130px;justify-content:center}
+#jv #jvCv .cdt .rg2,#jv #jvCv .cck .rg2{width:122px;height:122px}
+#jv #jvCv .rg2 div b{font-size:34px}
+#jv #jvCv .rg2 div b.t{font-size:22px}
+#jv #jvCv #jvGs{left:16px;top:632px;width:358px;gap:4px}
+#jv #jvCv>.jv-bar{left:16px;top:762px;width:358px;padding:0;background:none;z-index:4}
+#jv .jv-pn.open{inset:64px 10px 12px!important}
 #jv .jv-hint{display:none!important}
 </style>
 <script>
 (()=>{
-if(window.__jvl)return;window.__jvl=1;
-document.documentElement.classList.add('cmland');
-try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{});}catch(_){}
+if(window.__jvp)return;window.__jvp=1;
 const $=id=>document.getElementById(id);
 const root=$('jv'),cv=$('jvCv');if(!root||!cv)return;
 const main=root.querySelector('.jv-main');
-// 下の入力欄（レシート・財布・SoNa）をキャンバスの中に入れる
 const bar=root.querySelector('.jv-bar');if(bar)cv.appendChild(bar);
-// 背景を新しい配置に合わせて描きなおす
 const bg=cv.querySelector('svg.cvbg');
-if(bg){bg.setAttribute('viewBox','0 0 1280 680');
- bg.innerHTML=`<circle class="rg r1" cx="640" cy="310" r="258"/><circle class="rg r2" cx="640" cy="310" r="232" style="stroke-width:10"/><circle class="rg r3" cx="640" cy="310" r="205" stroke-dasharray="3 5" style="opacity:.5"/>
- <path class="red" d="M640 60 A250 250 0 0 1 830 120"/>
- <path class="ln2" d="M0 42H1280M0 672H1280M12 42V672M1268 42V672"/>
- <path class="ln" d="M380 170H430M380 300H430M380 470H430M850 170H900M850 300H900M850 470H900"/>
- <path class="ln2" d="M390 120H410V200M870 120H890V200M390 540H410V620M870 540H890V620"/>`;}
-const fch=cv.querySelector('.cfc h3');if(fch&&fch.firstChild)fch.firstChild.textContent='これからの4日';
-// 画面にぴったり収める
+if(bg){bg.setAttribute('viewBox','0 0 390 850');
+ bg.innerHTML=`<circle class="rg r1" cx="195" cy="300" r="186"/><circle class="rg r2" cx="195" cy="300" r="172" style="stroke-width:8"/><circle class="rg r3" cx="195" cy="300" r="156" stroke-dasharray="3 5" style="opacity:.5"/>
+ <path class="red" d="M195 118 A182 182 0 0 1 322 168"/>
+ <path class="ln2" d="M0 44H390M0 842H390"/>
+ <path class="ln" d="M22 470H368M22 626H368" style="opacity:.6"/>`;}
 function fit(){
   const W=root.clientWidth||innerWidth,H=root.clientHeight||innerHeight;if(!W||!H)return;
-  const k=Math.min(W/1280,H/680);
-  cv.style.transform=`translate(${(W-1280*k)/2}px,${(H-680*k)/2}px) scale(${k})`;
+  const k=Math.min(W/390,H/850);
+  cv.style.transform=`translate(${(W-390*k)/2}px,${(H-850*k)/2}px) scale(${k})`;
   if(main){main.scrollLeft=0;main.scrollTop=0;}
 }
 fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));

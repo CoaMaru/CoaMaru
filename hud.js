@@ -12,49 +12,49 @@
 
   // ---------- 見た目 ----------
   const css = `
-  #cmHud{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#efe8ff;
-    font-family:"Noto Sans JP",system-ui,sans-serif;background-color:#0b0716;
-    background-image:linear-gradient(rgba(198,168,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(198,168,255,.05) 1px,transparent 1px),
-      radial-gradient(circle at 20% 0%,rgba(150,90,255,.28),transparent 55%),radial-gradient(circle at 90% 100%,rgba(255,122,182,.16),transparent 50%);
+  #cmHud{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#f4f4f4;
+    font-family:"Noto Sans JP",system-ui,sans-serif;background-color:#040404;
+    background-image:linear-gradient(rgba(176,120,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(176,120,255,.05) 1px,transparent 1px),
+      radial-gradient(circle at 20% 0%,rgba(176,120,255,.28),transparent 55%),radial-gradient(circle at 90% 100%,rgba(225,225,225,.16),transparent 50%);
     background-size:34px 34px,34px 34px,auto,auto}
   #cmHud.on{display:block}
   #cmHud .num{font-family:"Orbitron","Segoe UI",system-ui,sans-serif;letter-spacing:.03em}
-  #cmHud .hh{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid rgba(198,168,255,.28)}
-  #cmHud .lg{font-weight:700;letter-spacing:.12em;color:#c6a8ff;text-shadow:0 0 12px #c6a8ff;font-family:"Orbitron",sans-serif}
-  #cmHud .lg small{display:block;font-size:9px;color:#9b8cc4;letter-spacing:.18em;text-shadow:none}
+  #cmHud .hh{display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid rgba(176,120,255,.28)}
+  #cmHud .lg{font-weight:700;letter-spacing:.12em;color:#b078ff;text-shadow:0 0 12px #b078ff;font-family:"Orbitron",sans-serif}
+  #cmHud .lg small{display:block;font-size:9px;color:#b078ff;letter-spacing:.18em;text-shadow:none}
   #cmHud .hr{display:flex;align-items:center;gap:10px}
-  #cmHud .ck{text-align:right;font-size:14px;color:#c6a8ff}
-  #cmHud .ck small{display:block;font-size:10px;color:#9b8cc4}
-  #cmHud .hb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(198,168,255,.4);background:rgba(198,168,255,.08);color:#c6a8ff;font-size:16px;line-height:1}
+  #cmHud .ck{text-align:right;font-size:14px;color:#b078ff}
+  #cmHud .ck small{display:block;font-size:10px;color:#b078ff}
+  #cmHud .hb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(176,120,255,.4);background:rgba(176,120,255,.08);color:#b078ff;font-size:16px;line-height:1}
   #cmHud .hg{display:grid;gap:12px;padding:12px 12px calc(96px + env(safe-area-inset-bottom));grid-template-columns:1fr}
   @media(min-width:900px){#cmHud .hg{grid-template-columns:1.1fr 1fr 1fr;padding:18px 18px 40px;gap:16px}#cmHud .sp2{grid-column:span 2}}
-  #cmHud .cd{position:relative;background:rgba(198,168,255,.06);border:1px solid rgba(198,168,255,.28);border-radius:14px;padding:14px;
-    box-shadow:0 0 22px rgba(150,90,255,.12) inset,0 0 18px rgba(150,90,255,.1)}
-  #cmHud .cd:before,#cmHud .cd:after{content:"";position:absolute;width:12px;height:12px;border:2px solid #c6a8ff;opacity:.9}
+  #cmHud .cd{position:relative;background:rgba(176,120,255,.06);border:1px solid rgba(176,120,255,.28);border-radius:14px;padding:14px;
+    box-shadow:0 0 22px rgba(176,120,255,.12) inset,0 0 18px rgba(176,120,255,.1)}
+  #cmHud .cd:before,#cmHud .cd:after{content:"";position:absolute;width:12px;height:12px;border:2px solid #b078ff;opacity:.9}
   #cmHud .cd:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
   #cmHud .cd:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 14px 0}
-  #cmHud h3{font-size:11px;letter-spacing:.22em;color:#9b8cc4;margin:0 0 10px;font-weight:500}
-  #cmHud .big{font-size:40px;color:#c6a8ff;text-shadow:0 0 18px rgba(198,168,255,.8);line-height:1.15;word-break:break-all}
+  #cmHud h3{font-size:11px;letter-spacing:.22em;color:#b078ff;margin:0 0 10px;font-weight:500}
+  #cmHud .big{font-size:40px;color:#b078ff;text-shadow:0 0 18px rgba(176,120,255,.8);line-height:1.15;word-break:break-all}
   #cmHud .big.ng{color:#ff5577;text-shadow:0 0 18px rgba(255,85,119,.7)}
-  #cmHud .mini{font-size:12px;color:#9b8cc4;margin-top:8px;line-height:1.7}
+  #cmHud .mini{font-size:12px;color:#b078ff;margin-top:8px;line-height:1.7}
   #cmHud .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
   #cmHud .ring{position:relative;width:128px;height:128px;flex:none}
   #cmHud .ring svg{transform:rotate(-90deg)}
   #cmHud .ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
   #cmHud .ring .c b{font-size:23px}
-  #cmHud .ring .c small{font-size:10px;color:#9b8cc4}
+  #cmHud .ring .c small{font-size:10px;color:#b078ff}
   #cmHud .bar{height:8px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden;margin:6px 0 12px}
   #cmHud .bar i{display:block;height:100%;border-radius:99px;box-shadow:0 0 10px currentColor;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
   #cmHud .lbl{display:flex;justify-content:space-between;gap:8px;font-size:12px}
   #cmHud .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-  #cmHud .pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(198,168,255,.28);font-size:13px}
+  #cmHud .pay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(176,120,255,.28);font-size:13px}
   #cmHud .pay:last-child{border:0}
   #cmHud .pay em{font-style:normal;font-size:11px;margin-left:8px;color:#ffc857}
   #cmHud .pay.od em{color:#ff5577}
-  #cmHud .none{font-size:12px;color:#9b8cc4}
+  #cmHud .none{font-size:12px;color:#b078ff}
   #cmHud .sona{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:51;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;
-    border-radius:999px;border:1px solid rgba(198,168,255,.6);background:linear-gradient(90deg,rgba(155,123,255,.5),rgba(198,168,255,.35));color:#fff;font-weight:800;font-size:14px;letter-spacing:.06em;
-    box-shadow:0 0 22px rgba(150,90,255,.5)}
+    border-radius:999px;border:1px solid rgba(176,120,255,.6);background:linear-gradient(90deg,rgba(176,120,255,.5),rgba(176,120,255,.35));color:#fff;font-weight:800;font-size:14px;letter-spacing:.06em;
+    box-shadow:0 0 22px rgba(176,120,255,.5)}
   #cmHud .sona i{width:9px;height:9px;border-radius:50%;background:#2ef2b0;box-shadow:0 0 10px #2ef2b0}
   `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -125,7 +125,7 @@
       const rc = $('hRc'); rc.style.stroke = col; rc.style.color = col;
       rc.style.strokeDashoffset = 339.3 * (1 - Math.min(pct, 100) / 100);
       const rp = $('hRp'); rp.textContent = pct + '%'; rp.style.color = col; rp.style.textShadow = '0 0 12px ' + col;
-      $('hBud').innerHTML = `予算の目安 <b class="num" style="color:#efe8ff">${Y(bud)}</b><br>使った額 <b class="num" style="color:#efe8ff">${Y(used)}</b>`;
+      $('hBud').innerHTML = `予算の目安 <b class="num" style="color:#f4f4f4">${Y(bud)}</b><br>使った額 <b class="num" style="color:#f4f4f4">${Y(used)}</b>`;
     }
 
     // 2人の収支
@@ -134,11 +134,11 @@
       const me = +ia.me || 0, ko = +ia.ko || 0;
       const out = (c.fix || 0) + (c.subs || 0) + (c.living || 0) + (c.free || 0);
       let h = '';
-      h += `<div class="lbl"><span><i class="dot" style="background:#c6a8ff"></i>MARU 月収</span><b class="num">${Y(me)}</b></div><div style="height:8px"></div>`;
-      h += `<div class="lbl"><span><i class="dot" style="background:#ff7ab6"></i>KOKOA 月収</span><b class="num">${Y(ko)}</b></div><div style="height:8px"></div>`;
+      h += `<div class="lbl"><span><i class="dot" style="background:#b078ff"></i>MARU 月収</span><b class="num">${Y(me)}</b></div><div style="height:8px"></div>`;
+      h += `<div class="lbl"><span><i class="dot" style="background:#f0f0f0"></i>KOKOA 月収</span><b class="num">${Y(ko)}</b></div><div style="height:8px"></div>`;
       h += `<div class="lbl"><span>収入 合計</span><b class="num" style="color:#2ef2b0">${Y(c.inc)}</b></div><div style="height:8px"></div>`;
       h += `<div class="lbl"><span>固定費・サブスク</span><b class="num">${Y((c.fix || 0) + (c.subs || 0))}</b></div><div style="height:8px"></div>`;
-      h += `<div class="lbl"><span>今月の貯金</span><b class="num" style="color:#c6a8ff">${Y(c.sv)}</b></div>`;
+      h += `<div class="lbl"><span>今月の貯金</span><b class="num" style="color:#b078ff">${Y(c.sv)}</b></div>`;
       $('hInc').innerHTML = h;
     }
 
@@ -146,12 +146,12 @@
     {
       const G = g(() => S.goals, []) || [], now = +g(() => S.savedNow, 0) || 0;
       const goals = G.filter(x => x && (+x.target) > 0);
-      let h = `<div class="mini" style="margin:0 0 10px">今の貯金 <b class="num" style="color:#efe8ff">${Y(now)}</b></div>`;
+      let h = `<div class="mini" style="margin:0 0 10px">今の貯金 <b class="num" style="color:#f4f4f4">${Y(now)}</b></div>`;
       if (!goals.length) h += '<div class="none">設定タブで目標を追加すると出ます</div>';
       goals.slice(0, 3).forEach(x => {
         const p = Math.min(100, now / (+x.target) * 100);
         const n = x.ym ? g(() => paydaysUntil(x.ym).n, null) : null;
-        h += bar(esc(x.name || '目標') + (n != null ? `<small style="color:#9b8cc4"> ・あと${n}ヶ月</small>` : ''), `${Math.round(p)}% / ${Y(x.target)}`, p, '#c6a8ff');
+        h += bar(esc(x.name || '目標') + (n != null ? `<small style="color:#b078ff"> ・あと${n}ヶ月</small>` : ''), `${Math.round(p)}% / ${Y(x.target)}`, p, '#b078ff');
       });
       $('hSave').innerHTML = h;
     }
@@ -164,15 +164,15 @@
       if (C.length) {
         const st2 = C.reduce((a, x) => a + (+x.settle || 0), 0), rem = C.reduce((a, x) => a + (+x.remain || 0), 0);
         const paid = st2 - rem, p = st2 ? paid / st2 * 100 : 0;
-        h += bar('返済ずみ', `${p.toFixed(1)}%`, p, '#ff7ab6');
-        h += `<div class="mini" style="margin:0">残りの金額 <b class="num" style="color:#efe8ff">${Y(rem)}</b>`;
+        h += bar('返済ずみ', `${p.toFixed(1)}%`, p, '#f0f0f0');
+        h += `<div class="mini" style="margin:0">残りの金額 <b class="num" style="color:#f4f4f4">${Y(rem)}</b>`;
       } else if (d.monthly) {
-        h += `<div class="mini" style="margin:0">毎月 <b class="num" style="color:#efe8ff">${Y(d.monthly)}</b>`;
+        h += `<div class="mini" style="margin:0">毎月 <b class="num" style="color:#f4f4f4">${Y(d.monthly)}</b>`;
       } else { h = '<div class="none">設定タブで返済を入力すると出ます</div>'; }
       if (h && d.end && (C.length || d.monthly)) {
         const now = new Date(); let y = now.getFullYear(), m = now.getMonth() + 1; if (now.getDate() > (+d.day || 27)) { m++; if (m > 12) { m = 1; y++; } }
         const ep = String(d.end).split('-').map(Number), left = Math.max(0, (ep[0] - y) * 12 + (ep[1] - m) + 1);
-        h += `<br>${ep[0]}年${ep[1]}月に完済予定（残り <b class="num" style="color:#efe8ff">${left}</b> 回）`;
+        h += `<br>${ep[0]}年${ep[1]}月に完済予定（残り <b class="num" style="color:#f4f4f4">${left}</b> 回）`;
       }
       if (h && h.indexOf('mini') > -1) h += '</div>';
       $('hDebt').innerHTML = h;
@@ -184,7 +184,7 @@
       const L = Object.entries(m).sort((a, b) => b[1] - a[1]), tot = L.reduce((a, x) => a + x[1], 0);
       const top = L.slice(0, 6);
       $('hCats').innerHTML = top.length
-        ? top.map(([k, v]) => { const col = g(() => COLORS[k], null) || '#8a7bb5'; return `<div class="lbl"><span><i class="dot" style="background:${col}"></i>${esc(k)}</span><b class="num">${Y(v)}</b></div><div class="bar"><i style="width:${tot ? Math.round(v / tot * 100) : 0}%;background:${col};color:${col}"></i></div>`; }).join('')
+        ? top.map(([k, v]) => { const col = g(() => COLORS[k], null) || '#b078ff'; return `<div class="lbl"><span><i class="dot" style="background:${col}"></i>${esc(k)}</span><b class="num">${Y(v)}</b></div><div class="bar"><i style="width:${tot ? Math.round(v / tot * 100) : 0}%;background:${col};color:${col}"></i></div>`; }).join('')
         : '<div class="none">この期間の記録はまだありません</div>';
     }
 
@@ -196,7 +196,7 @@
       od.forEach(x => { if (!g(() => isPaid(x.pk), false)) rows.push(`<div class="pay od"><span>${esc(x.n)}<em>未払い</em></span><span class="num">${Y(x.a)}</span></div>`); });
       L.filter(x => !g(() => isPaid(x.pk), false)).slice(0, 6).forEach(x => {
         const lab = x.diff === 0 ? '今日' : `あと${x.diff}日`;
-        rows.push(`<div class="pay"><span>${esc(x.n)}<em>${lab}</em></span><span class="num">${Y(x.a)} <small style="color:#9b8cc4">${x.date.getMonth() + 1}/${x.date.getDate()}</small></span></div>`);
+        rows.push(`<div class="pay"><span>${esc(x.n)}<em>${lab}</em></span><span class="num">${Y(x.a)} <small style="color:#b078ff">${x.date.getMonth() + 1}/${x.date.getDate()}</small></span></div>`);
       });
       $('hPays').innerHTML = rows.length ? rows.join('') : '<div class="none">いま払う予定はありません</div>';
     }

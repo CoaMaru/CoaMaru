@@ -835,7 +835,7 @@ function renderFlow(c){
     <div class="s"><span>MARU${st(ia.meFix)}</span><span class="num">${yen(ia.me)}</span></div>
     <div class="s"><span>KOKOA${st(ia.koFix)}</span><span class="num">${yen(ia.ko)}</span></div>
     <button class="link" id="incOpen" style="margin-top:4px">${LI('pencil')} この期間の月収を入力</button></div></details>`+
-    (c.xin.length?`<details class="fl2"><summary><span class="k">臨時収入</span><span class="num" style="color:var(--ok)">+${yen(c.xinSum)}</span></summary><div class="flsub">${c.xin.map((x,i)=>`<div class="s"><span>${esc(whoDisp(x.who))}｜${esc(x.label||'臨時収入')}</span><span style="display:flex;align-items:center;gap:6px"><span class="num">${yen(x.amount)}</span><button class="mini" data-xied="${P}:${i}" aria-label="編集">${LI('pencil')}</button><button class="mini" data-xidel="${P}:${i}">×</button></span></div>`).join('')}</div></details>`:'')+
+    (c.xin.length?`<details class="fl2"><summary><span class="k">臨時収入</span><span class="num" style="color:var(--ok)">+${yen(c.xinSum)}</span></summary><div class="flsub">${c.xin.map((x,i)=>`<div class="s"><span>${esc(whoDisp(x.who))}｜${esc(x.label||'賞与')}</span><span style="display:flex;align-items:center;gap:6px"><span class="num">${yen(x.amount)}</span><button class="mini" data-xied="${P}:${i}" aria-label="編集">${LI('pencil')}</button><button class="mini" data-xidel="${P}:${i}">×</button></span></div>`).join('')}</div></details>`:'')+
     grp('固定費',c.fix,sub(fixAll,x=>`${x.o==='心愛'?'KOKOA':'MARU'}｜${x.label||''}`,x=>fid(x.o==='心愛'?'ko':'me',x)))+
     grp('サブスク',c.subs,sub(S.subs||[],x=>x.name||'',sid))+
     (c.carry.length?`<div class="fl" style="border-bottom:none"><span style="color:var(--ng)">先月分の未払い</span><span class="num" style="color:var(--ng)">−${yen(c.carrySum)}</span></div>`+c.carry.map(x=>`<div class="exitem xp od">${chk(x.pk)}${icon(x.c)}<div class="nw">${nameHtml(x.n)}<div class="n2" style="color:var(--ng)">${x.date.getMonth()+1}/${x.date.getDate()}の分・未払い</div></div><b class="num" style="font-size:13px;color:var(--ng)">${yen(x.a)}</b></div>`).join(''):'')+
@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#f4f4f4;text-shadow:0 0 10px rgba(176,120,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.32.0';
+window.APP_VERSION='1.33.0';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,12 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.32.0';
+const VER='1.33.0';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.33.0',d:'2026-12-09',t:['収入の画面は給料と賞与。賞与の欄は、新しい「設定」画面（項目ごとに開閉するプルダウン形式）で選んだ月の期間だけ出る。臨時収入は出費の入力画面（出費／臨時収入の切りかえ）にまとめた','入力画面（出費・サブスク・収入）の四角い形をやめて、丸みのある形に。画面ごとにバラバラだった余白もそろえた','ガソリンは、車ごと（GR86・パッソ）の予算を設定で決められるように。ガソリンのメーターを押すと、車ごとの詳細（予算・使った額・回数）と、燃費や走行距離の分析、給油シミュレーターが開く（出費画面のガソリンで、給油量とメーターも入れられる）。車の名前は設定で変えられる。出費画面でガソリンを選ぶと「どの車か」を選べる。ホームのガソリンのメーターに、予算（2台の合計）があといくら残っているかを出す（「残」の文字はなくした）。使った分は出費画面のカテゴリー「ガソリン」から','ホームのメーターの針が、お金に合わせて動くように（収入が¥0なら0を指す）。「給料日まで」の「日」が、期間を切りかえると消えるのも直した']},
   {v:'1.32.0',d:'2026-12-06',t:['出費画面を全画面のメーター画面（針が金額で動き、記録後の利用可能額も出る）に。ホームの「2人の収入」をタップして月収とボーナスを入力できるように、分けるときはレシートの合計を入れると残りが自動で入るように、出費の金額は専用キーパッドだけに（スマホのキーボードは出さない）、1回の買い物を複数カテゴリに分けて記録できるように。MARUは水色ネオン・KOKOAはピンクネオンに（支払方法を持ち主ごとに色分け）。下に「出費」「サブスク」のアイコンボタンを置き、サブスク管理表（名前・金額・支払日・チェック）を追加。チェックは管理用で利用可能額には反映しない','シンプルに：「2人の月収・収支のくわしく」と下から出るメニューをなくし、ホームに「＋ 出費を入力」ボタン（金額・カテゴリ・支払方法・日付）を追加','計算をシンプルに：利用可能額 ＝ 2人の収入 − 出費。サブスク・支払い予定のチェックは管理用で、利用可能額には反映しない','ウォレットに「支払方法ごとの使用額」を追加（今期／前期／後期・MARU/KOKOAの内訳・カードの引き落とし日）',
     'ホームを、マクラーレンのメーターみたいにした。まん中は黒い円盤の大きなタコメーターで、白い目盛りと数字、紫の針、左下の赤い注意ゾーンつき。背景は黒、アクセントは紫',
     'SoNaは小さくして（支払いのお知らせも小さく）、写真のメッセージ欄みたいに上に出す。画面全体を少し上げて、下のメニューの線と重ならないようにした。写真のように、コアの下の左に「今期のようす」（給料日まで・1日あたり・貯金・未払い・次の支払い）、右に生活費と未払いの2つの半円メーター（合わせて1つの輪）とガソリンの燃料バー、状態の表示と時計を置いた。まん中の針は「予算に対する、いま使えるお金の割合」にした。数字は読みやすいように、まん中を暗くした数字は読みやすいように、まん中を暗くして影をつけた',
@@ -6480,7 +6481,7 @@ function update(){
     const big=txt('leftBig')||'—',neg=/^[−-]/.test(big);
     const bg=$('jvBig');bg.textContent=big;bg.classList.toggle('neg',neg);bg.style.fontSize=big.length>9?'29px':big.length>7?'33px':'38px';
     const days=bOf(0),per=bOf(1),sv=txt('hSave')||'—';
-    $('jvPer').textContent=per;$('jvDays').textContent=days;$('jvSave').textContent=sv;
+    $('jvPer').textContent=per;$('jvDays').textContent=/^\d+$/.test(String(days).trim())?String(days).trim()+'日':days;$('jvSave').textContent=sv;
     const pi=paydayInfo(),pct=Math.max(0,Math.min(1,1-pi.el/pi.total)); // 給料日までの残りの割合
     $('jvArc').setAttribute('stroke-dasharray',(541*pct).toFixed(1)+' 541');
     let owed=0;try{owed=(calc().creditOwed)||0;}catch(_){}
@@ -7090,13 +7091,14 @@ const cvs=document.createElement('canvas');cvs.id='jvSph';cvs.width=W*DPR;cvs.he
 cv.insertBefore(cvs,cv.firstChild);
 const g=cvs.getContext('2d');g.scale(DPR,DPR);
 const D2R=Math.PI/180;
-let tgt=.5,curp=.5,neg=false,moons=[{n:'生活費',v:'',p:.5},{n:'ガソリン',v:'',p:.5},{n:'未払い',v:'',p:.2}];
+let gasTot={b:0,used:0};let tgt=0,curp=0,neg=false,moons=[{n:'生活費',v:'',p:.5},{n:'ガソリン',v:'',p:.5},{n:'未払い',v:'',p:.2}];
 function readData(){
   try{
     const a=document.getElementById('jvArc');
     if(a){const d=(a.getAttribute('stroke-dasharray')||'0 541').split(' ')[0];tgt=Math.max(0,Math.min(1,parseFloat(d)/541||0));}
-    try{const c=calc(),bt=(document.getElementById('jvBig')||{}).textContent||'',v=(/^[−-]/.test(bt)?-1:1)*parseInt(bt.replace(/[^0-9]/g,'')||'0',10);if(c.freeBudget>0)tgt=Math.max(0,Math.min(1,v/c.freeBudget));}catch(_){}
+    try{const c=calc(),bt=(document.getElementById('jvBig')||{}).textContent||'',v=(/^[−-]/.test(bt)?-1:1)*parseInt(bt.replace(/[^0-9]/g,'')||'0',10);tgt=c.inc>0?Math.max(0,Math.min(1,v/c.inc)):0;}catch(_){tgt=0;}
     const b=document.getElementById('jvBig');neg=!!(b&&b.classList.contains('neg'));
+    try{const c=calc();gasTot={b:+c.gb||0,used:+c.gasUsed||0};}catch(_){}
     const gs=[...document.querySelectorAll('#jvGs .jv-g')];
     const pick=(el,i)=>{if(!el)return;const used=parseFloat(el.querySelector('.fg')?.dataset.p)/100||0;
       moons[i].n=(el.querySelector('span')||{}).textContent||moons[i].n;moons[i].v=(el.querySelector('b')||{}).textContent||'';
@@ -7159,7 +7161,7 @@ function frame(now){
   // 数字のうしろ
   const vg=g.createRadialGradient(CX,CY,0,CX,CY,66);vg.addColorStop(0,'rgba(0,0,0,.85)');vg.addColorStop(.8,'rgba(0,0,0,.6)');vg.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=vg;g.beginPath();g.arc(CX,CY,66,0,TAU);g.fill();
-  if(p<zr){g.fillStyle=`rgba(${RD},${(.5+.5*Math.sin(t*6)).toFixed(2)})`;g.font='700 11px "Orbitron",sans-serif';g.textAlign='center';g.fillText('LOW',CX,CY+RR+36);}
+  if(p<zr){g.fillStyle=`rgba(${RD},${(.5+.5*Math.sin(t*6)).toFixed(2)})`;g.font='700 11px "Orbitron",sans-serif';g.textAlign='center';g.fillText('LOW',CX,CY+RR-6);}
   // ===== 左：「今期のようす」の情報パネル（写真の左側） =====
   {const $=id=>(document.getElementById(id)||{}).textContent||'—';
    const dayT=$('jvDays'),perT=$('jvPer'),savT=$('jvSave'),owT=moons[2].v||'—';
@@ -7191,18 +7193,17 @@ function frame(now){
    g.font='700 10px "Orbitron","Murecho",sans-serif';g.fillText((A.v||'—').replace(/\s*残$/,''),cx-22,cy+4);g.fillText((B.v||'—').replace(/\s*残$/,''),cx+23,cy+4);
    g.fillStyle='rgba(235,235,235,.9)';g.font='600 11px "Murecho","Noto Sans JP",sans-serif';
    g.fillText('生活費',cx-46,cy+r2+16);g.fillText('未払い',cx+46,cy+r2+16);
-   // ガソリン：目盛りつきの横バー
-   const m=moons[1],pp=Math.max(0,Math.min(1,m.p)),y=632,x0=232,x1=368,n=22;
-   g.strokeStyle='rgba(238,238,238,.95)';g.lineWidth=1.6;g.lineJoin='round';g.strokeRect(210,y-9,9,15);g.beginPath();g.moveTo(219,y-5);g.lineTo(225,y-2);g.lineTo(225,y+5);g.stroke();
-   for(let i=0;i<n;i++){const f=i/(n-1),x=x0+(x1-x0)*f,on=f<=pp,isW=f<.16;
-     g.fillStyle=on?`rgb(${isW?'255,64,40':'140,230,70'})`:'rgba(80,82,86,.85)';g.fillRect(x,y-5,4,10);}
-   g.fillStyle='rgba(238,238,238,.9)';g.fillRect(x0+(x1-x0)*pp,y-11,2,22);
-   g.textAlign='right';g.fillStyle='#fff';g.font='700 10px "Orbitron","Murecho",sans-serif';g.fillText(m.v||'—',368,y+19);
-   g.textAlign='left';g.fillStyle='rgba(235,235,235,.9)';g.font='600 10px "Murecho","Noto Sans JP",sans-serif';g.fillText('ガソリン',x0,y+19);
+   // ガソリン：予算（GR86＋パッソ）のこりを1本のメーターで
+   {const bd=+gasTot.b||0,left=bd-(+gasTot.used||0),pp=bd>0?Math.max(0,Math.min(1,left/bd)):0,y=638,x0=234,x1=366,n=22;
+     g.strokeStyle='rgba(238,238,238,.95)';g.lineWidth=1.6;g.lineJoin='round';g.strokeRect(210,y-9,9,15);g.beginPath();g.moveTo(219,y-5);g.lineTo(225,y-2);g.lineTo(225,y+5);g.stroke();
+     for(let q=0;q<n;q++){const f=q/(n-1),x=x0+(x1-x0)*f,on=bd>0&&f<=pp,isW=f<.16;
+       g.fillStyle=on?`rgb(${isW?'255,64,40':'140,230,70'})`:'rgba(80,82,86,.85)';g.fillRect(x,y-5,3,10);}
+     if(bd>0){g.fillStyle='rgba(238,238,238,.9)';g.fillRect(x0+(x1-x0)*pp,y-8,2,16);}
+     g.textAlign='right';g.fillStyle=left<0?'rgb(255,64,40)':'#fff';g.font='700 10px "Orbitron","Murecho",sans-serif';g.fillText(man(left),368,y+22);}
    // 状態の表示（写真の H / P NON-ACTIVE）と時計
    const st=(y2,lab,ok)=>{g.textAlign='left';g.fillStyle='#fff';g.font='700 10px "Orbitron",sans-serif';g.fillText(lab,210,y2);
      g.fillStyle=ok?'rgb(140,230,70)':'rgb(255,64,40)';g.fillText(ok?'OK':'LOW',292,y2);};
-   st(682,'生活費',A.p>.14);st(696,'ガソリン',pp>.16);
+   st(696,'生活費',A.p>.14);
    const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
    g.textAlign='right';g.fillStyle='#fff';g.font='700 15px "Orbitron",sans-serif';g.fillText(hh+':'+mm,368,696);
   }
@@ -7416,7 +7417,7 @@ st.textContent=`#jvDet,#jvDock,#jvHandle{display:none!important}
 #exSheet .ch button.on{border-color:#b078ff;background:rgba(176,120,255,.22);color:#fff;box-shadow:inset 0 -2px 0 #b078ff}
 #exSheet input.t{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:0;border:0;border-bottom:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.04);color:#fff;font-size:14px}
 #exSheet .go{width:100%;margin-top:18px;height:46px;border:0;border-radius:0;background:#b078ff;color:#050308;font:800 14px "Murecho","Noto Sans JP",sans-serif;letter-spacing:.3em;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
-#exSheet #exDate+button,#exSheet button:not(.go):not([data-c]):not([data-p]):not(#exX){border-radius:0!important;border:0;border-bottom:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
+#exSheet #exDate+button,#exSheet button:not(.go):not([data-c]):not([data-p]):not(#exX):not([data-m]){border-radius:16px!important;border:0;border-bottom:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
 #exSheet .pg{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
 #exSheet .pg .otag{width:58px;text-align:center;flex:none;margin-top:6px;font-size:10px;padding:4px 0 3px}
 #exSheet .pg .ch{flex:1}
@@ -7568,7 +7569,7 @@ function upd(){
   const a0=135*Math.PI/180,a1=ang*Math.PI/180;
   const P0=[cx+(R+6)*Math.cos(a0),cy+(R+6)*Math.sin(a0)],P1=[cx+(R+6)*Math.cos(a1),cy+(R+6)*Math.sin(a1)];
   document.getElementById('exArc').setAttribute('d',f>0?`M${P0[0].toFixed(1)} ${P0[1].toFixed(1)} A${R+6} ${R+6} 0 ${270*f>180?1:0} 1 ${P1[0].toFixed(1)} ${P1[1].toFixed(1)}`:'');
-  const aft=dial.querySelector('.aft'),r=left-a;
+  const aft=dial.querySelector('.aft'),r=window.__exInc?left+a:left-a;
   aft.innerHTML=`記録後の利用可能額 <b class="${r<0?'neg':''}">${yen(r)}</b>`;
 }
 inp.addEventListener('input',upd);
@@ -7628,7 +7629,7 @@ go.onclick=async()=>{
   if(!parts.length||parts.some(x=>x.a<=0)){msg.textContent='金額を入れてね';return;}
   const pay=(document.querySelector('#exPay .on')||{dataset:{p:'マル|現金'}}).dataset.p;const [o,n]=pay.split('|');
   const dt=$('exDate').value||todayStr,w=o==='心愛'?'心愛':'自分',item=$('exItem').value.trim();
-  const recs=parts.map(x=>({item,date:dt,amount:x.a,category:x.c,who:w,kind:LIVING.includes(x.c)?'2人の生活費':'個人',shop:'',memo:split?'まとめ買い':'',method:n,payer:o,ts:dt===todayStr?Date.now():new Date(dt+'T12:00').getTime()}));
+  const recs=parts.map(x=>({item,date:dt,amount:x.a,category:x.c,who:w,kind:LIVING.includes(x.c)?'2人の生活費':'個人',shop:'',memo:split?'まとめ買い':'',method:n,payer:o,ts:dt===todayStr?Date.now():new Date(dt+'T12:00').getTime(),...(x.c==='ガソリン'?(()=>{const o={car:window.__exCar||'me'};const l=parseFloat(((document.getElementById('exLit')||{}).value||'').replace(/[^\d.]/g,''))||0,od=+(((document.getElementById('exOdo')||{}).value)||'').replace(/\D/g,'')||0;if(l>0)o.liters=l;if(od>0)o.odo=od;return o;})():{})}));
   const done=()=>{amt.value='';$('exItem').value='';if(split)setSplit(false);amt.dispatchEvent(new Event('input',{bubbles:true}));msg.textContent='記録しました';setTimeout(()=>sh.classList.remove('on'),700);};
   if(!db){recs.forEach((r,i)=>EXP.push({...r,id:'local'+Date.now()+i}));render();done();return;}
   try{await Promise.all(recs.map(r=>db.collection('expenses').add(r)));done();}catch(err){msg.textContent='記録できませんでした：'+(err&&err.code||'');}
@@ -7714,16 +7715,15 @@ const sh=document.createElement('div');sh.id='inSheet';
 sh.innerHTML=`<div class="bx"><h3><span>INCOME ・ 2人の収入</span><button type="button" id="inX">×</button></h3>
 <div class="per"><button type="button" id="inP">‹</button><span id="inL"></span><button type="button" id="inN">›</button></div>
 <div class="tot"><span>この期間の収入</span><b id="inT">¥0</b></div>
-<div class="lb">月収</div>
+<div class="lb">給料</div>
 <div class="ir"><span class="otag me">MARU</span><input id="inMe" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>
 <div class="ir"><span class="otag ko">KOKOA</span><input id="inKo" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>
-<button type="button" class="b1" id="inSave">月収を保存</button>
-<div class="lb">ボーナス・臨時収入</div>
+<button type="button" class="b1" id="inSave">給料を保存</button>
+<div class="lb">賞与</div>
 <div id="inList"></div>
 <div class="who"><button type="button" class="me on" data-w="自分">MARU</button><button type="button" class="ko" data-w="心愛">KOKOA</button></div>
-<div class="row2"><input id="inBA" placeholder="金額 ¥0" inputmode="none" data-kpim="numeric" autocomplete="off"><input id="inBD" type="date"></div>
-<input id="inBN" placeholder="名前（ボーナス）" style="width:100%">
-<button type="button" class="b2" id="inAdd">＋ ボーナスを追加</button>
+<div class="row2"><input id="inBA" placeholder="賞与の金額 ¥0" inputmode="none" data-kpim="numeric" autocomplete="off"><input id="inBD" type="date"></div>
+<button type="button" class="b2" id="inAdd">＋ 賞与を追加</button>
 <div class="ms" id="inMsg"></div></div>`;
 document.body.appendChild(sh);
 ['inMe','inKo','inBA'].forEach(i=>{$(i).type='text';});
@@ -7734,8 +7734,8 @@ function draw(){
   $('inL').textContent=(P<NOWK?'前期 ':P>NOWK?'後期 ':'今期 ')+labelOf(P);
   $('inT').textContent=yen(c.inc);
   $('inMe').value=ia.me||'';$('inKo').value=ia.ko||'';
-  const L=((S.extraIncome||{})[P]||[]);
-  $('inList').innerHTML=L.map((x,i)=>`<div class="bl"><span class="otag ${x.who==='心愛'?'ko':'me'}">${x.who==='心愛'?'KOKOA':'MARU'}</span><div class="n">${esc(x.label||'臨時収入')}<small>${esc(x.date||'')}</small></div><span class="a">${yen(+x.amount||0)}</span><button type="button" data-d="${i}">×</button></div>`).join('')||'<div style="font-size:12px;color:#8d8d96">まだありません</div>';
+  const L=((S.extraIncome||{})[P]||[]).map((x,i)=>[x,i]).filter(([x])=>x.kind==='bonus'||x.label==='賞与');
+  $('inList').innerHTML=L.map(([x,i])=>`<div class="bl"><span class="otag ${x.who==='心愛'?'ko':'me'}">${x.who==='心愛'?'KOKOA':'MARU'}</span><div class="n">${esc(x.label||'臨時収入')}<small>${esc(x.date||'')}</small></div><span class="a">${yen(+x.amount||0)}</span><button type="button" data-d="${i}">×</button></div>`).join('')||'<div style="font-size:12px;color:#8d8d96">まだありません</div>';
 }
 const open=()=>{$('inBD').value=todayStr;$('inMsg').textContent='';draw();sh.classList.add('on');};
 hot.onclick=open;$('inX').onclick=()=>sh.classList.remove('on');
@@ -7748,10 +7748,457 @@ sh.addEventListener('click',e=>{
   if(t.closest('#inAdd')){
     const a=num($('inBA').value);if(a<=0){note('金額を入れてね');return;}
     const dt=$('inBD').value||todayStr,k=keyOf(dt);if(isLocked(k)){note('確定済みの期間です');return;}
-    S.extraIncome=S.extraIncome||{};(S.extraIncome[k]=S.extraIncome[k]||[]).push({label:$('inBN').value.trim()||'ボーナス',amount:a,who,date:dt,to:'',ts:dt===todayStr?Date.now():new Date(dt+'T12:00').getTime()});
-    $('inBA').value='';$('inBN').value='';if(k!==P){P=k;try{renderSettings();}catch(_){}}done();return;}
-  const d=t.closest('[data-d]');if(d&&confirm('このボーナスを消しますか？')){(S.extraIncome[P]||[]).splice(+d.dataset.d,1);done();}
+    S.extraIncome=S.extraIncome||{};(S.extraIncome[k]=S.extraIncome[k]||[]).push({label:'賞与',kind:'bonus',amount:a,who,date:dt,to:'',ts:dt===todayStr?Date.now():new Date(dt+'T12:00').getTime()});
+    $('inBA').value='';if(k!==P){P=k;try{renderSettings();}catch(_){}}done();return;}
+  const d=t.closest('[data-d]');if(d&&confirm('この賞与を消しますか？')){(S.extraIncome[P]||[]).splice(+d.dataset.d,1);done();}
 });
+})();
+</script>
+<script>
+/* v1.33.0 臨時収入は出費画面の「出費／臨時収入」に統合＋入力画面を丸みのある形に */
+(function(){
+const $=id=>document.getElementById(id);
+const num=v=>+String(v==null?'':v).replace(/\D/g,'')||0;
+const st=document.createElement('style');
+st.textContent=`
+/* ---- 丸み ---- */
+#exSheet .bx,#inSheet .bx{border-radius:0}
+#sbSheet .bx{border-radius:30px 30px 0 0!important;clip-path:none!important;border-top:1px solid rgba(176,120,255,.6)!important}
+#exSheet .bx{clip-path:none!important}
+#exSheet h3 button,#inSheet h3 button,#sbSheet h3 button{border-radius:50%!important;border:1px solid rgba(255,255,255,.3)!important}
+#exSheet .amt2{border:1px solid rgba(255,255,255,.2)!important;border-radius:26px!important;padding:6px 18px!important;background-image:none!important;background-color:rgba(176,120,255,.07)!important}
+#exSheet .dial .amt2{border:0!important;background:none!important;padding:0!important}
+#exSheet .ch button{border-radius:999px!important;clip-path:none!important;border:1px solid rgba(255,255,255,.22)!important;padding:8px 14px!important;background:rgba(255,255,255,.04)!important}
+#exSheet .ch button.on{background:rgba(176,120,255,.28)!important;border-color:#b078ff!important;box-shadow:0 0 12px rgba(176,120,255,.35)!important}
+#exSheet .pg.me .ch button{border-color:rgba(76,194,255,.35)!important}
+#exSheet .pg.ko .ch button{border-color:rgba(255,127,191,.35)!important}
+#exSheet .pg.me .ch button.on{background:rgba(76,194,255,.22)!important;border-color:#4cc2ff!important;box-shadow:0 0 12px rgba(76,194,255,.4)!important}
+#exSheet .pg.ko .ch button.on{background:rgba(255,127,191,.22)!important;border-color:#ff7fbf!important;box-shadow:0 0 12px rgba(255,127,191,.4)!important}
+#exSheet input.t,#exSheet #exDate+button,#exSheet button.selbtn,#exSheet .sr select,#exSheet .sr input,#exSheet .stot input,#inSheet input,#sbSheet input{border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important;background:rgba(255,255,255,.06)!important}
+#exSheet .sr select{border-radius:16px!important}
+#exSheet #exDate+button,#exSheet button:not(.go):not([data-c]):not([data-p]):not(#exX):not([data-m]){border-radius:16px!important}
+#exSheet .go,#inSheet .b1{border-radius:999px!important;clip-path:none!important;box-shadow:0 0 18px rgba(176,120,255,.45)}
+#exSheet .spb,#inSheet .b2,#sbSheet .add{border-radius:999px!important;clip-path:none!important;border:1px solid rgba(176,120,255,.7)!important}
+#exSheet .sr button,#sbSheet .x,#inSheet .bl button{border-radius:50%!important}
+#inSheet .per button,#sbSheet .per button{border-radius:50%!important;width:34px!important;height:34px!important}
+#inSheet .who button{border-radius:999px!important}
+#sbSheet .ck{border-radius:10px!important}
+#inSheet .tot,#sbSheet .tot{border:1px solid rgba(255,255,255,.18)!important;border-radius:22px;padding:12px 18px!important}
+#inSheet .ir input{text-align:right}
+#jvBar button::before{clip-path:none!important;border-radius:24px!important}
+#jvBar button::after{left:22px!important;right:22px!important;bottom:5px!important}
+/* ---- 出費／臨時収入 ---- */
+#exSheet .mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;margin:8px 0 2px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(255,255,255,.04)}
+#exSheet .mode button,#exSheet .mode button.on{border-radius:999px!important;clip-path:none!important}
+#exSheet .mode button{height:36px;border:0!important;border-radius:999px!important;background:transparent!important;color:#bbb;font:700 13px "Murecho","Noto Sans JP",sans-serif;letter-spacing:.1em}
+#exSheet .mode button.on{background:#b078ff!important;color:#050308}
+#exSheet.inc .mode button.on{background:#7cf0a8!important}
+#exSheet.inc .go{background:#7cf0a8!important;box-shadow:0 0 18px rgba(124,240,168,.4)}
+#exSheet.inc .dial .cap{color:#7cf0a8}
+#exSheet.inc #exArc,#exSheet.inc #exNd{stroke:#7cf0a8!important}`;
+document.head.appendChild(st);
+const sh=$('exSheet'),bx=sh.querySelector('.bx'),go=$('exGo');
+const lbs=[...bx.querySelectorAll(':scope > .lb')];  // カテゴリ,支払方法,内容,日付,(分ける)
+const L={cat:lbs[0],pay:lbs[1],item:lbs[2]};
+const mode=document.createElement('div');mode.className='mode';
+mode.innerHTML='<button type="button" data-m="x" class="on">出費</button><button type="button" data-m="i">臨時収入</button>';
+bx.insertBefore(mode,bx.querySelector('.sep').nextSibling);
+let inc=false;window.__exInc=false;
+function setMode(i){
+  inc=i;window.__exInc=i;sh.classList.toggle('inc',i);
+  mode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='i')===i));
+  L.cat.style.display=$('exCat').style.display=i?'none':'';
+  const spl=bx.querySelector('.spl');if(spl)spl.style.display=i?'none':'';
+  L.pay.textContent=i?'入金先':'支払方法';
+  L.item.textContent=i?'名前（お小遣い・返金など）':'内容（なくてOK）';
+  $('exItem').placeholder=i?'例：お小遣い':'例：スーパーで食材';
+  bx.querySelector('h3 span').textContent=i?'IN ・ 臨時収入':'REC ・ 出費を入力';
+  const cap=bx.querySelector('.dial .cap');if(cap)cap.textContent=i?'INCOME ・ 臨時収入':'EXPENSE ・ 出費';
+  $('exAmt').dispatchEvent(new Event('input',{bubbles:true}));
+  go.textContent=i?'入金を記録する':'記録する';
+}
+mode.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m==='i');});
+new MutationObserver(()=>{if(!sh.classList.contains('on')&&inc)setMode(false);}).observe(sh,{attributes:true,attributeFilter:['class']});
+const old=go.onclick;
+go.onclick=async function(){
+  if(!inc)return old.apply(this,arguments);
+  const msg=$('exMsg'),a=num($('exAmt').value);
+  if(a<=0){msg.textContent='金額を入れてね';return;}
+  const pay=(document.querySelector('#exPay .on')||{dataset:{p:'マル|現金'}}).dataset.p,[o,n]=pay.split('|');
+  const dt=$('exDate').value||todayStr,k=keyOf(dt);
+  if(typeof isLocked==='function'&&isLocked(k)){msg.textContent='確定済みの期間です';return;}
+  S.extraIncome=S.extraIncome||{};
+  (S.extraIncome[k]=S.extraIncome[k]||[]).push({label:$('exItem').value.trim()||'臨時収入',kind:'temp',amount:a,who:o==='心愛'?'心愛':'自分',date:dt,to:o+'|'+n,ts:dt===todayStr?Date.now():new Date(dt+'T12:00').getTime()});
+  $('exAmt').value='';$('exItem').value='';$('exAmt').dispatchEvent(new Event('input',{bubbles:true}));
+  try{render();}catch(_){}
+  msg.textContent='記録しました';setTimeout(()=>sh.classList.remove('on'),700);
+  if(typeof save==='function')save({set textContent(v){}});
+};
+})();
+</script>
+<script>
+/* v1.33.0 収入は給料だけ／賞与は「設定」で月を選んで入力 */
+(function(){
+const $=id=>document.getElementById(id);
+const num=v=>+String(v==null?'':v).replace(/\D/g,'')||0;
+// 収入画面：給料だけにする
+const ins=$('inSheet');
+const lbs=ins.querySelectorAll('.bx > .lb');
+[lbs[1],$('inList'),ins.querySelector('.who'),ins.querySelector('.row2'),$('inAdd')].forEach(e=>{if(e)e.style.display='none';});
+// 設定画面：収入画面のスタイルをコピー
+let css='';document.querySelectorAll('style').forEach(t=>{if(t.textContent.includes('#inSheet'))css+=t.textContent.split('\n').filter(l=>l.includes('#inSheet')).join('\n').replace(/#inSheet/g,'#stSheet')+'\n';});
+const st=document.createElement('style');st.textContent=css+`#stSheet .mstep{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 12px;font:700 15px "Murecho","Noto Sans JP",sans-serif}
+#stSheet .mstep button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(176,120,255,.5);background:none;color:#fff;font-size:18px}
+#stSheet .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#stSheet .hint{font-size:11px;color:#8d8d96;margin:2px 2px 10px;line-height:1.6}
+#stSheet .day span{white-space:nowrap}
+#stSheet .day{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfcfd6}
+#stSheet .day input{width:100%;text-align:center}
+#stSheet .day{grid-column:auto}
+#jvBar{gap:10px!important}`;
+document.head.appendChild(st);
+const sh=document.createElement('div');sh.id='stSheet';
+sh.innerHTML=`<div class="bx"><h3><span>SETTINGS ・ 設定</span><button type="button" id="stX">×</button></h3>
+<div class="lb">賞与（ボーナス）</div>
+<div class="hint">賞与が出る月を選んで入力します。その月だけに入ります。</div>
+<div class="mstep"><button type="button" id="stP">‹</button><span id="stM"></span><button type="button" id="stN">›</button></div>
+<div class="tot"><span>この月の賞与</span><b id="stT">¥0</b></div>
+<div id="stList"></div>
+<div class="lb">賞与を追加</div>
+<div class="who"><button type="button" class="me on" data-w="自分">MARU</button><button type="button" class="ko" data-w="心愛">KOKOA</button></div>
+<div class="row2"><input id="stA" placeholder="金額 ¥0" inputmode="none" data-kpim="numeric" autocomplete="off"><div class="day"><span id="stMon"></span><input id="stD" value="25" inputmode="none" data-kpim="numeric" autocomplete="off"><span>日</span></div></div>
+<button type="button" class="b2" id="stAdd">＋ この月に賞与を追加</button>
+<div class="ms" id="stMsg"></div></div>`;
+document.body.appendChild(sh);
+['stA','stD'].forEach(i=>{$(i).type='text';});
+const bar=$('jvBar');const b=document.createElement('button');b.type='button';b.id='bgSt';b.innerHTML=LI('settings')+'<span>設定</span>';bar.appendChild(b);try{icons();}catch(_){}
+let Y=new Date().getFullYear(),M=new Date().getMonth()+1,who='自分';
+const pad=n=>String(n).padStart(2,'0'),mk=()=>`${Y}-${pad(M)}`;
+const inMonth=()=>{const out=[];const E=S.extraIncome||{};Object.keys(E).forEach(k=>E[k].forEach((x,i)=>{if((x.kind==='bonus'||x.label==='賞与')&&String(x.date||'').slice(0,7)===mk())out.push([k,i,x]);}));return out;};
+const note=t=>{$('stMsg').textContent=t;setTimeout(()=>{if($('stMsg').textContent===t)$('stMsg').textContent='';},2500);};
+function draw(){
+  $('stM').textContent=`${Y}年${M}月`;$('stMon').textContent=`${M}月`;
+  const L=inMonth();$('stT').textContent=yen(L.reduce((a,[,,x])=>a+(+x.amount||0),0));
+  $('stList').innerHTML=L.map(([k,i,x])=>`<div class="bl"><span class="otag ${x.who==='心愛'?'ko':'me'}">${x.who==='心愛'?'KOKOA':'MARU'}</span><div class="n">賞与<small>${esc(x.date||'')}</small></div><span class="a">${yen(+x.amount||0)}</span><button type="button" data-d="${k}:${i}">×</button></div>`).join('')||'<div style="font-size:12px;color:#8d8d96;margin:4px 2px 8px">この月の賞与はありません</div>';
+}
+b.onclick=()=>{$('stMsg').textContent='';draw();sh.classList.add('on');};
+$('stX').onclick=()=>sh.classList.remove('on');
+const done=()=>{try{render();}catch(_){}draw();if(typeof save==='function')save({set textContent(v){}});};
+sh.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#stP')||t.closest('#stN')){M+=t.closest('#stP')?-1:1;if(M<1){M=12;Y--;}if(M>12){M=1;Y++;}draw();return;}
+  const w=t.closest('.who button');if(w){who=w.dataset.w;sh.querySelectorAll('.who button').forEach(x=>x.classList.toggle('on',x===w));return;}
+  if(t.closest('#stAdd')){
+    const a=num($('stA').value);if(a<=0){note('金額を入れてね');return;}
+    const d=Math.min(28,Math.max(1,num($('stD').value)||25)),dt=`${mk()}-${pad(d)}`,k=keyOf(dt);
+    if(isLocked(k)){note('確定済みの期間です');return;}
+    S.extraIncome=S.extraIncome||{};(S.extraIncome[k]=S.extraIncome[k]||[]).push({label:'賞与',kind:'bonus',amount:a,who,date:dt,to:'',ts:new Date(dt+'T12:00').getTime()});
+    $('stA').value='';done();note('追加しました');return;}
+  const dl=t.closest('[data-d]');if(dl&&confirm('この賞与を消しますか？')){const [k,i]=dl.dataset.d.split(':');(S.extraIncome[k]||[]).splice(+i,1);done();}
+});
+})();
+</script>
+<script>
+/* v1.33.0 賞与は「設定」で出る月を選ぶ → その期間だけ収入画面に賞与欄が出る */
+(function(){
+const $=id=>document.getElementById(id);
+const num=v=>+String(v==null?'':v).replace(/\D/g,'')||0;
+const st=document.createElement('style');
+st.textContent=`#stSheet .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
+#stSheet .mgrid button{height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#ddd;font:700 14px "Murecho","Noto Sans JP",sans-serif}
+#stSheet .mgrid button.on{border-color:#b078ff;background:rgba(176,120,255,.28);color:#fff;box-shadow:0 0 12px rgba(176,120,255,.4)}
+#stSheet .sel{font-size:13px;color:#cfcfd6;line-height:1.8;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:10px 14px}
+#stSheet .sel b{color:#fff}
+#inBon .ir input{flex:1;text-align:right}`;
+document.head.appendChild(st);
+S.bonusMonths=Array.isArray(S.bonusMonths)?S.bonusMonths:[];
+/* ---- 設定画面を作り直す ---- */
+const sh=$('stSheet'),bx=sh.querySelector('.bx');
+bx.innerHTML=`<h3><span>SETTINGS ・ 設定</span><button type="button" id="stX">×</button></h3>
+<div class="lb">賞与が出る月</div>
+<div class="hint">選んだ月の期間だけ、収入の画面に「賞与」の入力欄が出ます。<br>（例：12月 ＝ 11/25〜12/24 の期間）</div>
+<div class="mgrid" id="stG"></div>
+<div class="sel" id="stS"></div>`;
+const mm=n=>n===1?12:n-1; // 期間の開始月（12月→11/25〜12/24）
+function drawS(){
+  const on=new Set(S.bonusMonths);
+  $('stG').innerHTML=Array.from({length:12},(_,i)=>`<button type="button" data-m="${i+1}" class="${on.has(i+1)?'on':''}">${i+1}月</button>`).join('');
+  const L=[...on].sort((a,b)=>a-b);
+  $('stS').innerHTML=L.length?L.map(m=>`<div><b>${m}月</b>　${mm(m)}/25 〜 ${m}/24</div>`).join(''):'まだ選んでいません（賞与の欄は出ません）';
+}
+$('stX').onclick=()=>sh.classList.remove('on');
+bx.addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;
+  const m=+b.dataset.m,i=S.bonusMonths.indexOf(m);if(i>=0)S.bonusMonths.splice(i,1);else S.bonusMonths.push(m);
+  drawS();syncBon();if(typeof save==='function')save({set textContent(v){}});
+});
+$('bgSt').onclick=()=>{drawS();sh.classList.add('on');};
+/* ---- 収入画面：賞与欄（出る月だけ） ---- */
+const ins=$('inSheet');
+const anchor=$('inSave');
+const bon=document.createElement('div');bon.id='inBon';bon.style.display='none';
+bon.innerHTML=`<div class="lb">賞与</div>
+<div class="ir"><span class="otag me">MARU</span><input id="inBMe" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>
+<div class="ir"><span class="otag ko">KOKOA</span><input id="inBKo" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>
+<button type="button" class="b1" id="inBSave">賞与を保存</button>
+<div class="ms" id="inBMsg"></div>`;
+anchor.after(bon);['inBMe','inBKo'].forEach(i=>{$(i).type='text';});
+const endMonth=k=>(+String(k).split('-')[1])%12+1;
+const bonOf=(k,w)=>((S.extraIncome||{})[k]||[]).filter(x=>(x.kind==='bonus')&&x.who===w).reduce((a,x)=>a+(+x.amount||0),0);
+function syncBon(){
+  const k=P,show=S.bonusMonths.includes(endMonth(k));
+  bon.style.display=show?'':'none';
+  if(show){$('inBMe').value=bonOf(k,'自分')||'';$('inBKo').value=bonOf(k,'心愛')||'';}
+  const T=$('inT');if(T)try{T.textContent=yen(calc(P).inc);}catch(_){}
+}
+new MutationObserver(syncBon).observe($('inL'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(syncBon).observe(ins,{attributes:true,attributeFilter:['class']});
+$('inBSave').onclick=()=>{
+  if(isLocked(P)){$('inBMsg').textContent='確定済みの期間です';return;}
+  const [y,m]=P.split('-').map(Number),em=m%12+1,ey=m===12?y+1:y;
+  const dt=`${ey}-${String(em).padStart(2,'0')}-10`;
+  S.extraIncome=S.extraIncome||{};
+  const L=(S.extraIncome[P]=S.extraIncome[P]||[]).filter(x=>x.kind!=='bonus');
+  [['自分',num($('inBMe').value)],['心愛',num($('inBKo').value)]].forEach(([w,a])=>{if(a>0)L.push({label:'賞与',kind:'bonus',amount:a,who:w,date:dt,to:'',ts:new Date(dt+'T12:00').getTime()});});
+  S.extraIncome[P]=L;
+  try{render();}catch(_){}syncBon();
+  $('inBMsg').textContent='保存しました';setTimeout(()=>{$('inBMsg').textContent='';},2000);
+  if(typeof save==='function')save({set textContent(v){}});
+};
+syncBon();
+})();
+</script>
+<script>
+/* v1.33.0 設定画面はプルダウン（開閉）形式。項目は増やせる */
+(function(){
+const bx=document.querySelector('#stSheet .bx');if(!bx)return;
+const st=document.createElement('style');
+st.textContent=`#stSheet .acc{border:1px solid rgba(255,255,255,.18);border-radius:22px;margin:0 0 12px;background:rgba(255,255,255,.03);overflow:hidden}
+#stSheet .acc>.ah{width:100%;display:flex;align-items:center;gap:10px;padding:16px 18px;background:none;border:0;color:#fff;font:700 15px "Murecho","Noto Sans JP",sans-serif;text-align:left}
+#stSheet .acc>.ah .sm{margin-left:auto;font-size:12px;font-weight:600;color:#b9a2ff}
+#stSheet .acc>.ah .ch{transition:transform .25s;display:inline-flex}
+#stSheet .acc.on>.ah .ch{transform:rotate(180deg)}
+#stSheet .acc.on{border-color:#b078ff;box-shadow:0 0 14px rgba(176,120,255,.25)}
+#stSheet .acc>.ab{display:none;padding:0 16px 16px}
+#stSheet .acc.on>.ab{display:block}
+#stSheet .acc .lb,#stSheet .bx>.lb{display:none}`;
+document.head.appendChild(st);
+const mk=(id,title,nodes)=>{
+  const a=document.createElement('div');a.className='acc';a.id=id;
+  a.innerHTML=`<button type="button" class="ah"><span>${title}</span><span class="sm"></span><span class="ch">${typeof LI==='function'?LI('chevron-down'):'▾'}</span></button><div class="ab"></div>`;
+  const ab=a.querySelector('.ab');nodes.forEach(n=>n&&ab.appendChild(n));
+  a.querySelector('.ah').onclick=()=>a.classList.toggle('on');
+  return a;
+};
+const g=document.getElementById('stG'),sl=document.getElementById('stS'),hint=bx.querySelector('.hint');
+const acc=mk('stAccB','賞与',[hint,g,sl]);
+bx.appendChild(acc);
+const sum=()=>{const L=(S.bonusMonths||[]).slice().sort((a,b)=>a-b);acc.querySelector('.sm').textContent=L.length?L.map(m=>m+'月').join('・'):'未設定';};
+new MutationObserver(sum).observe(sl,{childList:true,subtree:true,characterData:true});
+sum();
+document.getElementById('bgSt').addEventListener('click',()=>setTimeout(()=>{sum();try{icons();}catch(_){}},0));
+try{icons();}catch(_){}
+})();
+</script>
+<script>
+/* v1.33.0 余白とそろえ：全部の入力画面で、見出し・カード・ラベルの間隔を同じ規則に */
+(function(){
+const st=document.createElement('style');
+st.textContent=`
+#inSheet h3,#sbSheet h3,#stSheet h3,#exSheet h3{min-height:48px;margin:0 0 14px!important}
+#inSheet h3>:not(button),#sbSheet h3>:not(button),#stSheet h3>:not(button){color:#b078ff!important;-webkit-text-fill-color:#b078ff!important;letter-spacing:.3em;font-family:"Orbitron","Murecho",sans-serif!important}
+#inSheet .tot,#sbSheet .tot{align-items:center!important;margin-bottom:16px!important}
+#inSheet .tot b{line-height:1}
+#inSheet .lb,#stSheet .lb{margin:22px 0 10px!important}
+#inSheet .ir{margin-bottom:12px!important}
+#inSheet #inSave,#inSheet #inBSave{margin-top:6px}
+#inBon{margin-top:10px;padding-top:2px}
+#inBMsg,#inMsg{min-height:20px;text-align:center;margin-top:10px}
+#sbSheet .hd{padding:6px 4px 8px!important}
+#sbSheet .rw{padding:8px 4px}
+#stSheet .acc{margin:0 0 14px}
+`;
+document.head.appendChild(st);
+})();
+</script>
+<script>
+/* v1.33.0 設定：ガソリン（車ごとの予算）プルダウン */
+(function(){
+const $=id=>document.getElementById(id);
+const bx=document.querySelector('#stSheet .bx');if(!bx)return;
+const num=v=>+String(v==null?'':v).replace(/\D/g,'')||0;
+const st=document.createElement('style');
+st.textContent=`#stSheet .gr{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#stSheet .gr:last-child{margin-bottom:0}
+#stSheet .gr .cn{width:64px;flex:none;font:700 13px "Orbitron","Murecho",sans-serif;color:#fff}
+#stSheet .gr input{flex:1;min-width:0;height:48px;box-sizing:border-box;border-radius:16px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;font:700 20px "Orbitron","Murecho",sans-serif;text-align:right;padding:0 16px}
+#stSheet .gr input:focus{border-color:#b078ff;outline:0;box-shadow:0 0 12px rgba(176,120,255,.35)}
+#stSheet .gn{font-size:12px;color:#9a9aa3;line-height:1.7;margin:2px 0 14px}`;
+document.head.appendChild(st);
+const a=document.createElement('div');a.className='acc';a.id='stAccG';
+a.innerHTML=`<button type="button" class="ah"><span>ガソリン</span><span class="sm"></span><span class="ch">${typeof LI==='function'?LI('chevron-down'):'▾'}</span></button><div class="ab">
+<div class="gn">1つの給料期間（25日〜翌24日）で使える、車ごとの予算です。2台の合計が、ホームのメーターに「あといくら残っているか」で出ます。使った分は、出費の画面でカテゴリー「ガソリン」から入力したものが引かれます。</div>
+<div class="gr"><span class="cn">GR86</span><input id="stGMe" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>
+<div class="gr"><span class="cn">パッソ</span><input id="stGKo" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div></div>`;
+const after=$('stAccB');(after?after.after(a):bx.appendChild(a));
+a.querySelector('.ah').onclick=()=>a.classList.toggle('on');
+const me=$('stGMe'),ko=$('stGKo');me.type='text';ko.type='text';
+const fmt=n=>n>0?String(n):'';
+const sum=()=>{const x=+S.gasBudget||0,y=+S.gasBudgetKo||0;a.querySelector('.sm').textContent=(x||y)?`GR86 ${yen(x)} ・ パッソ ${yen(y)}`:'未設定';};
+const fill=()=>{me.value=fmt(+S.gasBudget||0);ko.value=fmt(+S.gasBudgetKo||0);sum();};
+let tm=null;
+const commit=()=>{
+  S.gasBudget=num(me.value);S.gasBudgetKo=num(ko.value);sum();
+  try{render();}catch(_){}
+  clearTimeout(tm);tm=setTimeout(()=>{if(typeof save==='function')save({set textContent(v){}});},700);
+};
+me.addEventListener('input',commit);ko.addEventListener('input',commit);
+$('bgSt').addEventListener('click',()=>setTimeout(()=>{fill();try{icons();}catch(_){}},0));
+fill();try{icons();}catch(_){}
+})();
+</script>
+<script>
+/* v1.33.0 ガソリンのメーターをタップ → 車ごとの詳細 / 車の名前は設定で変えられる */
+(function(){
+const $=id=>document.getElementById(id);
+S.carNames=Object.assign({me:'GR86',ko:'パッソ'},S.carNames||{});
+const nm=w=>(S.carNames&&S.carNames[w])||(w==='ko'?'パッソ':'GR86');
+const num=v=>+String(v==null?'':v).replace(/\D/g,'')||0;
+window.__exCar='me';
+/* ---- 詳細シート ---- */
+let css='';document.querySelectorAll('style').forEach(t=>{if(t.textContent.includes('#inSheet'))css+=t.textContent.split('\n').filter(l=>l.includes('#inSheet')).join('\n').replace(/#inSheet/g,'#gaSheet')+'\n';});
+const st=document.createElement('style');
+st.textContent=css+`
+#jvGas{position:absolute;z-index:5;left:204px;top:616px;width:168px;height:48px;border:0;background:transparent;padding:0;cursor:pointer}
+#gaSheet .gc{border:1px solid rgba(255,255,255,.18);border-radius:22px;padding:16px 18px;margin:0 0 14px;background:rgba(255,255,255,.03)}
+#gaSheet .gc .gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#gaSheet .gc .gh b{font:800 22px "Orbitron","Murecho",sans-serif;color:#fff}
+#gaSheet .gc .gh b.neg{color:#ff4028}
+#gaSheet .gbar{display:flex;gap:3px;margin:0 0 14px}
+#gaSheet .gbar i{flex:1;height:12px;border-radius:3px;background:rgba(80,82,86,.85)}
+#gaSheet .gbar i.on{background:#8ce646}#gaSheet .gbar i.w{background:#ff4028}
+#gaSheet .gk{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:13px;color:#a9a9b3}
+#gaSheet .gk b{color:#fff;font:700 14px "Orbitron","Murecho",sans-serif;text-align:right}
+#gaSheet .gn{font-size:12px;color:#9a9aa3;line-height:1.7;margin:6px 0 0}
+#exSheet #exCar{display:none;gap:8px;margin:0 0 12px}
+#exSheet #exCar.on{display:flex}
+#exSheet #exCar button{flex:1;height:44px;border-radius:999px!important;border:1px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.04)!important;color:#ddd!important;font:700 13px "Murecho","Noto Sans JP",sans-serif!important}
+#exSheet #exCar button.on{border-color:#b078ff!important;background:rgba(176,120,255,.28)!important;color:#fff!important;box-shadow:0 0 12px rgba(176,120,255,.4)}`;
+document.head.appendChild(st);
+const ga=document.createElement('div');ga.id='gaSheet';
+ga.innerHTML=`<div class="bx"><h3><span class="fxnum2">FUEL ・ ガソリン</span><button type="button" id="gaX">×</button></h3>
+<div class="per"><span id="gaP"></span></div>
+<div class="tot"><span>予算のこり（2台）</span><b id="gaT">¥0</b></div>
+<div class="lb">車ごと</div><div id="gaL"></div>
+<div class="gn">使った分は、出費の画面でカテゴリー「ガソリン」を選んで入力すると、ここに入ります。車の名前と予算は、設定の「ガソリン」で変えられます。</div></div>`;
+document.body.appendChild(ga);
+const mfmt=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n)).toLocaleString('ja-JP');
+function drawGa(){
+  let c;try{c=calc(P);}catch(_){return;}
+  const by=c.gasBy||{};const [y,m]=String(P).split('-').map(Number);
+  $('gaP').textContent=`${m}/25 〜 ${m%12+1}/24`;
+  const left=(+c.gb||0)-(+c.gasUsed||0);$('gaT').textContent=mfmt(left);
+  const rows=(c.rows||[]).filter(e=>e.category==='ガソリン');
+  $('gaL').innerHTML=['me','ko'].map(w=>{
+    const v=by[w]||{b:0,used:0},bd=+v.b||0,used=+v.used||0,lf=bd-used,pp=bd>0?Math.max(0,Math.min(1,lf/bd)):0;
+    const R=rows.filter(e=>(e.car==='ko'?'ko':'me')===w),lit=R.reduce((a,e)=>a+(+e.liters||0),0);
+    const bar=Array.from({length:20},(_,i)=>{const f=i/19;return `<i class="${bd>0&&f<=pp?(f<.16?'on w':'on'):''}"></i>`;}).join('');
+    return `<div class="gc"><div class="gh"><span class="otag ${w==='ko'?'ko':'me'}">${(typeof esc==='function'?esc:x=>x)(nm(w))}</span><b class="${lf<0?'neg':''}">${mfmt(lf)}</b></div><div class="gbar">${bar}</div>
+<div class="gk"><span>予算</span><b>${mfmt(bd)}</b><span>使った</span><b>${mfmt(used)}</b><span>入れた回数</span><b>${R.length}回</b>${lit>0?`<span>入れた量</span><b>${(Math.round(lit*10)/10)}L</b>`:''}</div></div>`;
+  }).join('');
+}
+const hot=document.createElement('button');hot.type='button';hot.id='jvGas';hot.setAttribute('aria-label','ガソリンの詳細');
+(document.getElementById('jvCv')||document.body).appendChild(hot);
+hot.onclick=()=>{drawGa();ga.classList.add('on');};
+$('gaX').onclick=()=>ga.classList.remove('on');
+/* ---- 出費画面：ガソリンのときだけ「どの車か」 ---- */
+const ex=$('exSheet'),cat=$('exCat');
+const cars=document.createElement('div');cars.id='exCar';
+cat.after(cars);
+function drawCars(){
+  cars.innerHTML=['me','ko'].map(w=>`<button type="button" data-car="${w}" class="${window.__exCar===w?'on':''}">${(typeof esc==='function'?esc:x=>x)(nm(w))}</button>`).join('');
+  const sel=document.querySelector('#exCat .on'),g=sel&&sel.dataset.c==='ガソリン';
+  const sp=[...document.querySelectorAll('#spRows select')].some(x=>x.value==='ガソリン');
+  const inc=!!window.__exInc;
+  cars.classList.toggle('on',!inc&&(g||sp));
+}
+cars.addEventListener('click',e=>{const b=e.target.closest('[data-car]');if(!b)return;window.__exCar=b.dataset.car;drawCars();});
+new MutationObserver(drawCars).observe(cat,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ex.addEventListener('click',()=>setTimeout(drawCars,0));ex.addEventListener('change',()=>setTimeout(drawCars,0));
+new MutationObserver(()=>{if(ex.classList.contains('on')){window.__exCar='me';drawCars();}}).observe(ex,{attributes:true,attributeFilter:['class']});
+drawCars();
+/* ---- 設定：車の名前と予算 ---- */
+const acc=$('stAccG');
+if(acc){
+  const ab=acc.querySelector('.ab');
+  ab.innerHTML=`<div class="gn2">車の名前と、1つの給料期間（25日〜翌24日）で使える予算を決めます。2台の合計が、ホームのガソリンのメーターに「あといくら残っているか」で出ます。使った分は、出費の画面でカテゴリー「ガソリン」から入力したものが引かれます。</div>
+<div class="gr"><input class="cname" id="stNMe" maxlength="10" placeholder="車の名前"><input class="cbud" id="stGMe" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>
+<div class="gr"><input class="cname" id="stNKo" maxlength="10" placeholder="車の名前"><input class="cbud" id="stGKo" placeholder="¥0" inputmode="none" data-kpim="numeric" autocomplete="off"></div>`;
+  const s2=document.createElement('style');
+  s2.textContent=`#stSheet .gn2{font-size:12px;color:#9a9aa3;line-height:1.7;margin:2px 0 14px}
+#stSheet .gr input.cname{flex:none;width:112px;font:700 14px "Murecho","Noto Sans JP",sans-serif;text-align:left;padding:0 14px}
+#stSheet .gr input.cbud{flex:1}`;
+  document.head.appendChild(s2);
+  const me=$('stGMe'),ko=$('stGKo'),nme=$('stNMe'),nko=$('stNKo');me.type='text';ko.type='text';
+  const fmt=n=>n>0?String(n):'';
+  const sum=()=>{const x=+S.gasBudget||0,y=+S.gasBudgetKo||0;acc.querySelector('.sm').textContent=(x||y)?`${nm('me')} ${mfmt(x)} ・ ${nm('ko')} ${mfmt(y)}`:'未設定';};
+  const fill=()=>{me.value=fmt(+S.gasBudget||0);ko.value=fmt(+S.gasBudgetKo||0);nme.value=nm('me');nko.value=nm('ko');sum();};
+  let tm=null;
+  const commit=()=>{
+    S.gasBudget=num(me.value);S.gasBudgetKo=num(ko.value);
+    S.carNames={me:nme.value.trim()||'GR86',ko:nko.value.trim()||'パッソ'};
+    sum();drawCars();try{render();}catch(_){}
+    clearTimeout(tm);tm=setTimeout(()=>{if(typeof save==='function')save({set textContent(v){}});},700);
+  };
+  [me,ko,nme,nko].forEach(i=>i.addEventListener('input',commit));
+  $('bgSt').addEventListener('click',()=>setTimeout(fill,10));
+  fill();
+}
+})();
+</script>
+<script>
+/* v1.33.0 ガソリン詳細：燃費・走行距離などの分析と給油シミュレーターを、詳細画面に戻す */
+(function(){
+const $=id=>document.getElementById(id);
+const ga=$('gaSheet'),ex=$('exSheet');if(!ga||!ex)return;
+const nm=w=>(S.carNames&&S.carNames[w])||(w==='ko'?'パッソ':'GR86');
+const e2=t=>typeof esc==='function'?esc(t):t;
+/* ---- 出費画面：給油量・メーター（ガソリンのときだけ・なくてもOK） ---- */
+const g=document.createElement('div');g.id='exGasX';
+g.innerHTML=`<div class="gx"><div class="gi2"><input id="exLit" placeholder="給油量 0.0" inputmode="none" data-kpim="decimal" autocomplete="off"><span>L</span></div><div class="gi2"><input id="exOdo" placeholder="メーター" inputmode="none" data-kpim="numeric" autocomplete="off"><span>km</span></div></div><div class="gh2">給油量とメーターを入れると、燃費や走行距離が出ます（なくてもOK）</div>`;
+$('exCar').after(g);['exLit','exOdo'].forEach(i=>{$(i).type='text';});
+const st=document.createElement('style');
+st.textContent=`#exGasX{display:none;margin:0 0 12px}#exGasX.on{display:block}
+#exSheet #exGasX{margin:0 0 14px}#exSheet #exCar.on{margin:14px 0 12px}#exGasX .gx{display:grid;grid-template-columns:1fr 1fr;gap:10px}#exSheet #exGasX .gi2 input{flex:1;width:0!important;min-width:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#fff;font:700 16px "Orbitron","Murecho",sans-serif!important;text-align:right!important;outline:0;padding:0!important;height:auto!important;border-radius:0!important}#exSheet #exGasX .gi2{min-width:0;overflow:hidden}#exSheet #exGasX .gi2 input::placeholder{font:600 12px "Murecho","Noto Sans JP",sans-serif;color:#7d7d87}
+#exGasX .gi2{flex:1;display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.05);padding:0 14px;height:48px}
+#exGasX .gi2 input{flex:1;min-width:0;border:0!important;background:none!important;color:#fff;font:700 16px "Orbitron","Murecho",sans-serif;text-align:right;outline:0;padding:0!important;height:auto!important;border-radius:0!important}
+#exGasX .gi2 span{color:#a9a9b3;font-size:12px}
+#exGasX .gh2{font-size:11px;color:#8d8d96;margin:8px 4px 0;line-height:1.6}
+#gaSheet .oldg{margin-top:6px;--accent:#b078ff}
+#gaSheet .oldg .gcs{display:flex;gap:8px;margin:0 0 12px}
+#gaSheet .oldg .gcs button{flex:1;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);color:#ddd;font:700 13px "Murecho","Noto Sans JP",sans-serif}
+#gaSheet .oldg .gcs button.on{border-color:#b078ff;background:rgba(176,120,255,.28);color:#fff;box-shadow:0 0 12px rgba(176,120,255,.4)}
+#gaSheet .oldg details{margin:0 0 12px;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:rgba(255,255,255,.03);padding:4px 16px 12px;border-top:1px solid rgba(255,255,255,.18)}
+#gaSheet .oldg details>summary{display:flex;align-items:center;gap:8px;padding:14px 0;font:700 15px "Murecho","Noto Sans JP",sans-serif;color:#fff;justify-content:flex-start;letter-spacing:0;list-style:none}
+#gaSheet .oldg details[open]{border-color:#b078ff}
+#gaSheet .oldg input{border-radius:14px}`;
+document.head.appendChild(st);
+const cars=$('exCar');
+const sync=()=>{g.classList.toggle('on',cars.classList.contains('on'));};
+new MutationObserver(sync).observe(cars,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(ex.classList.contains('on')){$('exLit').value='';$('exOdo').value='';}}).observe(ex,{attributes:true,attributeFilter:['class']});
+sync();
+/* ---- 詳細画面：分析・シミュレーター ---- */
+const wrap=document.createElement('div');wrap.className='oldg';
+wrap.innerHTML=`<div class="lb">くわしい分析</div><div class="gcs" id="gaCs"></div>`;
+const hint=ga.querySelector('.gn');hint.before(wrap);
+const csDraw=()=>{$('gaCs').innerHTML=['me','ko'].map(w=>`<button type="button" data-gcar="${w}" class="${(window.GCAR||'me')===w?'on':''}">${e2(nm(w))}</button>`).join('');};
+['gasX','gSim'].forEach(id=>{const n=$(id);if(n){wrap.appendChild(n);n.removeAttribute('open');}});
+const sum=document.querySelector('#gaSheet #gasX>summary');if(sum)sum.innerHTML=(typeof LI==='function'?LI('chart-line'):'')+'ガソリンの分析を見る';
+const ss=document.querySelector('#gaSheet #gSim>summary');if(ss)ss.innerHTML=(typeof LI==='function'?LI('calculator'):'')+'給油シミュレーター';
+document.addEventListener('click',e=>{const b=e.target.closest('#gaCs [data-gcar]');if(b)setTimeout(csDraw,0);});
+$('jvGas').addEventListener('click',()=>{csDraw();try{icons();}catch(_){}});
+csDraw();
 })();
 </script>
 </body>

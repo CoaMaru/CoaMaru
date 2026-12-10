@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#f4f4f4;text-shadow:0 0 10px rgba(176,120,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.33.1';
+window.APP_VERSION='1.33.2';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,12 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.33.1';
+const VER='1.33.2';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.33.2',d:'2026-12-10',t:['賞与や臨時収入を入れても、ホームの「2人の収入」に反映されなかったのを直した（給料・賞与・臨時収入の合計が出る）']},
   {v:'1.33.1',d:'2026-12-10',t:['設定の「賞与」で月が選べなかったのを直した（保存した設定を読み込んだあとに動かなくなっていた）','ホームのガソリンのメーターの位置を整えた（バーと金額の位置、右端をそろえた）']},
   {v:'1.33.0',d:'2026-12-09',t:['収入の画面は給料と賞与。賞与の欄は、新しい「設定」画面（項目ごとに開閉するプルダウン形式）で選んだ月の期間だけ出る。臨時収入は出費の入力画面（出費／臨時収入の切りかえ）にまとめた','入力画面（出費・サブスク・収入）の四角い形をやめて、丸みのある形に。画面ごとにバラバラだった余白もそろえた','ガソリンは、車ごと（GR86・パッソ）の予算を設定で決められるように。ガソリンのメーターを押すと、車ごとの詳細（予算・使った額・回数）と、燃費や走行距離の分析、給油シミュレーターが開く（出費画面のガソリンで、給油量とメーターも入れられる）。車の名前は設定で変えられる。出費画面でガソリンを選ぶと「どの車か」を選べる。ホームのガソリンのメーターに、予算（2台の合計）があといくら残っているかを出す（「残」の文字はなくした）。使った分は出費画面のカテゴリー「ガソリン」から','ホームのメーターの針が、お金に合わせて動くように（収入が¥0なら0を指す）。「給料日まで」の「日」が、期間を切りかえると消えるのも直した']},
   {v:'1.32.0',d:'2026-12-06',t:['出費画面を全画面のメーター画面（針が金額で動き、記録後の利用可能額も出る）に。ホームの「2人の収入」をタップして月収とボーナスを入力できるように、分けるときはレシートの合計を入れると残りが自動で入るように、出費の金額は専用キーパッドだけに（スマホのキーボードは出さない）、1回の買い物を複数カテゴリに分けて記録できるように。MARUは水色ネオン・KOKOAはピンクネオンに（支払方法を持ち主ごとに色分け）。下に「出費」「サブスク」のアイコンボタンを置き、サブスク管理表（名前・金額・支払日・チェック）を追加。チェックは管理用で利用可能額には反映しない','シンプルに：「2人の月収・収支のくわしく」と下から出るメニューをなくし、ホームに「＋ 出費を入力」ボタン（金額・カテゴリ・支払方法・日付）を追加','計算をシンプルに：利用可能額 ＝ 2人の収入 − 出費。サブスク・支払い予定のチェックは管理用で、利用可能額には反映しない','ウォレットに「支払方法ごとの使用額」を追加（今期／前期／後期・MARU/KOKOAの内訳・カードの引き落とし日）',
@@ -7168,7 +7169,7 @@ function frame(now){
    const dayT=$('jvDays'),perT=$('jvPer'),savT=$('jvSave'),owT=moons[2].v||'—';
    let dd=null;try{dd=document.querySelector('#jvDue .jv-r');}catch(_){}
    const L=22,Rr=186;
-   let incT='—';try{const c=calc();{const v=Math.round(c.inc-c.xinSum);incT=v>=10000?'¥'+(Math.round(v/1000)/10).toString().replace(/\.0$/,'')+'万':'¥'+v.toLocaleString('ja-JP');}}catch(_){}
+   let incT='—';try{const c=calc();{const v=Math.round(c.inc);incT=v>=10000?'¥'+(Math.round(v/1000)/10).toString().replace(/\.0$/,'')+'万':'¥'+v.toLocaleString('ja-JP');}}catch(_){}
    const sep=y=>{const gr=g.createLinearGradient(14,0,190,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.3,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.strokeStyle=gr;g.lineWidth=1;g.beginPath();g.moveTo(14,y);g.lineTo(190,y);g.stroke();};
    const cell=(x,y,lab,val,al)=>{g.textAlign=al;g.fillStyle='rgba(154,154,158,1)';g.font='600 9px "Murecho","Noto Sans JP",sans-serif';g.fillText(lab,x,y-18);
      g.fillStyle='#fff';g.font='700 16px "Orbitron","Murecho",sans-serif';g.fillText(val,x,y);};

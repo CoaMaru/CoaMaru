@@ -6083,7 +6083,7 @@ try{render();}catch(_){}
 #fxVer b{display:block;font-family:"Orbitron","Murecho",sans-serif;font-size:13px;letter-spacing:.14em;color:#f4f4f4;text-shadow:0 0 10px rgba(176,120,255,.45);margin-bottom:3px}
 </style>
 <script>
-window.APP_VERSION='1.33.2';
+window.APP_VERSION='1.33.3';
 (()=>{const put=()=>{const t=document.getElementById('tab-set');if(!t)return;let v=document.getElementById('fxVer');
   if(!v){v=document.createElement('div');v.id='fxVer';v.innerHTML='<b>CoaMaru v'+window.APP_VERSION+'</b>アプリのバージョン';}
   if(t.lastElementChild!==v)t.appendChild(v);};
@@ -6150,11 +6150,12 @@ html body .fxpay li.od .fxck{box-shadow:inset 0 0 0 1.5px rgba(255,85,119,.9)}
 </style>
 <script>
 (()=>{
-const VER='1.33.2';
+const VER='1.33.3';
 window.APP_VERSION=VER;
 
 // ---- 更新履歴（新しい順。更新のたびにここへ足していく） ----
 const LOG=[
+  {v:'1.33.3',d:'2026-12-17',t:['設定に「アカウント」を追加。ログイン中のメールが見られて、ログアウトもできるようにした']},
   {v:'1.33.2',d:'2026-12-10',t:['賞与や臨時収入を入れても、ホームの「2人の収入」に反映されなかったのを直した（給料・賞与・臨時収入の合計が出る）']},
   {v:'1.33.1',d:'2026-12-10',t:['設定の「賞与」で月が選べなかったのを直した（保存した設定を読み込んだあとに動かなくなっていた）','ホームのガソリンのメーターの位置を整えた（バーと金額の位置、右端をそろえた）']},
   {v:'1.33.0',d:'2026-12-09',t:['収入の画面は給料と賞与。賞与の欄は、新しい「設定」画面（項目ごとに開閉するプルダウン形式）で選んだ月の期間だけ出る。臨時収入は出費の入力画面（出費／臨時収入の切りかえ）にまとめた','入力画面（出費・サブスク・収入）の四角い形をやめて、丸みのある形に。画面ごとにバラバラだった余白もそろえた','ガソリンは、車ごと（GR86・パッソ）の予算を設定で決められるように。ガソリンのメーターを押すと、車ごとの詳細（予算・使った額・回数）と、燃費や走行距離の分析、給油シミュレーターが開く（出費画面のガソリンで、給油量とメーターも入れられる）。車の名前は設定で変えられる。出費画面でガソリンを選ぶと「どの車か」を選べる。ホームのガソリンのメーターに、予算（2台の合計）があといくら残っているかを出す（「残」の文字はなくした）。使った分は出費画面のカテゴリー「ガソリン」から','ホームのメーターの針が、お金に合わせて動くように（収入が¥0なら0を指す）。「給料日まで」の「日」が、期間を切りかえると消えるのも直した']},
@@ -8202,6 +8203,39 @@ const ss=document.querySelector('#gaSheet #gSim>summary');if(ss)ss.innerHTML=(ty
 document.addEventListener('click',e=>{const b=e.target.closest('#gaCs [data-gcar]');if(b)setTimeout(csDraw,0);});
 $('jvGas').addEventListener('click',()=>{csDraw();try{icons();}catch(_){}});
 csDraw();
+})();
+</script>
+<script>
+/* v1.33.3 設定：アカウント（ログイン中のメール・ログアウト） */
+(function(){
+const bx=document.querySelector('#stSheet .bx');if(!bx)return;
+const st=document.createElement('style');
+st.textContent=`#stSheet .acW{font-size:13px;color:#cfcfd6;line-height:1.7;margin:2px 0 14px;word-break:break-all}
+#stSheet .acW b{display:block;font:700 12px "Orbitron","Murecho",sans-serif;letter-spacing:.2em;color:#b078ff;margin-bottom:2px}
+#stSheet .acO{width:100%;height:50px;border-radius:25px;border:1px solid rgba(255,85,119,.7);background:rgba(255,85,119,.08);color:#ff5577;font:700 15px "Murecho","Noto Sans JP",sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+#stSheet .acO:active{background:rgba(255,85,119,.2)}
+#stSheet .acN{font-size:11px;color:#8d8d96;line-height:1.6;margin-top:10px;text-align:center}`;
+document.head.appendChild(st);
+const a=document.createElement('div');a.className='acc';a.id='stAccA';
+const LIx=n=>typeof LI==='function'?LI(n):'';
+a.innerHTML=`<button type="button" class="ah"><span>アカウント</span><span class="sm"></span><span class="ch">${LIx('chevron-down')||'▾'}</span></button><div class="ab">
+<div class="acW"><b>LOGIN</b><span id="stAcMail">—</span></div>
+<button type="button" class="acO" id="stAcOut">${LIx('log-out')}<span>ログアウト</span></button>
+<div class="acN">ログアウトしても記録は消えません。もう一度ログインすれば元どおり見られます。</div></div>`;
+a.querySelector('.ah').onclick=()=>a.classList.toggle('on');
+const who=()=>{try{return (window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth().currentUser)||null;}catch(_){return null;}};
+const fill=()=>{const u=who();const m=u&&u.email?u.email:'ログインしていません';
+  a.querySelector('#stAcMail').textContent=m;
+  const nm=u&&u.email==='coamaru.inc@gmail.com'?'MARU':u&&u.email==='f.kokoa11@gmail.com'?'KOKOA':(u?'ログイン中':'未ログイン');
+  a.querySelector('.sm').textContent=nm;};
+const place=()=>{if(bx.lastElementChild!==a)bx.appendChild(a);fill();try{icons();}catch(_){}};
+a.querySelector('#stAcOut').onclick=()=>{
+  if(!who()){alert('ログインしていません');return;}
+  if(confirm('ログアウトしますか？'))firebase.auth().signOut().then(()=>location.reload()).catch(()=>alert('ログアウトできませんでした。電波を確認してもう一度試してください。'));
+};
+const b=document.getElementById('bgSt');if(b)b.addEventListener('click',()=>setTimeout(place,0));
+place();setTimeout(place,1500);
+try{firebase.auth().onAuthStateChanged(fill);}catch(_){}
 })();
 </script>
 </body>

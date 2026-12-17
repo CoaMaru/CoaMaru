@@ -4913,7 +4913,7 @@ window.fxKoaSysExtra=((p)=>()=>{const n=window.fxNextPlan();let s=p?p():'';if(n)
 (()=>{
 const M=['wave','happy','think','peek','sleep'];
 const mk=()=>{const d=document.createElement('div');d.className='fxav';d.setAttribute('aria-hidden','true');
-  d.innerHTML=M.map(m=>`<img src="mascot/${m}.webp" alt="" data-m="${m}" decoding="async">`).join('');return d;};
+  d.innerHTML=M.map(m=>`<img src="${m}.webp" alt="" data-m="${m}" decoding="async">`).join('');return d;};
 const spots=[];
 const put=sel=>{const e=document.querySelector(sel);if(e){const a=mk();e.appendChild(a);spots.push(a);}};
 put('.fxai .orb');put('#fxComm .big');put('#fxNote .o');

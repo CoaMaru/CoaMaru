@@ -1,0 +1,69 @@
+# こあまる家：更新の自動反映
+# main にファイルをアップロードすると、スマホのアプリに新しい版が確実に届くように
+#   ・sw.js のキャッシュ番号（coamaru-v38 → v39 …）を自動で1つ上げる
+#   ・hud.js が変わったときは、読み込み番号（hud.js?v=22 → 23 …）も上げる
+# この自動コミットでは、もう一度このワークフローは動きません（GitHub の仕様）。
+name: 更新の自動反映
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '.github/**'
+      - '**.md'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 何ファイルも続けてアップロードしたときは、順番に1つずつ処理する
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: 番号を上げる
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # sw.js のキャッシュ番号
+          cur=$(grep -oP "const CACHE = 'coamaru-v\K[0-9]+" sw.js)
+          next=$((cur + 1))
+          sed -i -E "s/const CACHE = 'coamaru-v[0-9]+'/const CACHE = 'coamaru-v${next}'/" sw.js
+          echo "sw.js: coamaru-v${cur} → coamaru-v${next}"
+          msg="sw.js のキャッシュ番号を v${next} に更新"
+
+          # hud.js が変わっていたら、読み込み番号も上げる
+          if [ -n "${BEFORE:-}" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE" 2>/dev/null \
+             && git diff --name-only "$BEFORE" "$AFTER" | grep -qx 'hud.js'; then
+            hv=$(grep -oP 'hud\.js\?v=\K[0-9]+' firebase-bridge.js)
+            sed -i -E "s/hud\.js\?v=[0-9]+/hud.js?v=$((hv + 1))/" firebase-bridge.js
+            echo "hud.js?v=${hv} → $((hv + 1))"
+            msg="${msg}・hud.js を v=$((hv + 1)) に"
+          fi
+
+          echo "MSG=${msg}（自動）" >> "$GITHUB_ENV"
+
+      - name: 保存して反映
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sw.js firebase-bridge.js
+          git commit -m "$MSG"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

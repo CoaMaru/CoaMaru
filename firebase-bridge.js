@@ -319,4 +319,4 @@
 })();
 
 // HUD画面（月次レポート）を読み込む。中身は hud.js
-(function(){ var s = document.createElement("script"); s.src = "hud.js?v=22"; s.defer = true; document.head.appendChild(s); })();
+(function(){ var s = document.createElement("script"); s.src = "hud.js?v=23"; s.defer = true; document.head.appendChild(s); })();

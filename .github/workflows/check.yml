@@ -1,0 +1,53 @@
+# こあまる家：自動チェック
+# ファイルをアップロード（push）するたびに、アプリをブラウザで開いて壊れていないかを確かめる。
+# 結果は GitHub の「Actions」タブで見られます（✅ / ❌）。
+name: 自動チェック
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .github/scripts/package-lock.json
+
+      - name: 道具を準備
+        working-directory: .github/scripts
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: アプリを起動
+        run: |
+          python3 -m http.server 8080 >/dev/null 2>&1 &
+          sleep 2
+
+      - name: チェック
+        run: node .github/scripts/check.js
+
+      # ログイン前の画面だけなので、家計のデータは写りません
+      - name: 画面の写真を保存
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-screenshot
+          path: check-screenshot.png
+          if-no-files-found: ignore
+          retention-days: 7

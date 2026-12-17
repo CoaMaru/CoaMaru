@@ -1,0 +1,50 @@
+# こあまる家：月次レポート
+# 毎月24日の21時（日本時間）＝給料日（25日）の前の晩に、その期間の HUD をメールで届ける。
+# 手動で送るとき：Actions タブ →「月次レポート」→「Run workflow」
+#
+# ※ このリポジトリは公開なので、家計の数字はログにもファイルにも残さない（メールだけで届ける）。
+# 必要な Secrets は .github/AUTOMATION.md を見てください。
+name: 月次レポート
+
+on:
+  schedule:
+    - cron: '0 12 24 * *'   # UTC 12:00 = 日本時間 21:00
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'メールは送らずに、ログインとHUDの読み取りだけ試す'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .github/scripts/package-lock.json
+
+      - name: 道具を準備
+        working-directory: .github/scripts
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: レポートを作って送る
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://coamaru.github.io/CoaMaru/' }}
+          COAMARU_EMAIL: ${{ secrets.COAMARU_EMAIL }}
+          COAMARU_PASSWORD: ${{ secrets.COAMARU_PASSWORD }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: node .github/scripts/report.js

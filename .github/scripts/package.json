@@ -1,0 +1,9 @@
+{
+  "name": "coamaru-automation",
+  "private": true,
+  "description": "こあまる家の自動チェック・月次レポート（GitHub Actions 用）",
+  "dependencies": {
+    "nodemailer": "^10.6.7",
+    "playwright": "1.66.0"
+  }
+}

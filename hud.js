@@ -12,7 +12,7 @@
 
   // ---------- 見た目 ----------
   const css = `
-  #cmHud{position:fixed;inset:0;z-index:50;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#f4f4f4;
+  #cmHud{position:fixed;inset:0;z-index:55;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#f4f4f4;
     font-family:"Noto Sans JP",system-ui,sans-serif;background-color:#040404;
     background-image:linear-gradient(rgba(176,120,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(176,120,255,.05) 1px,transparent 1px),
       radial-gradient(circle at 20% 0%,rgba(176,120,255,.28),transparent 55%),radial-gradient(circle at 90% 100%,rgba(225,225,225,.16),transparent 50%);
@@ -28,6 +28,8 @@
   #cmHud .hb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(176,120,255,.4);background:rgba(176,120,255,.08);color:#b078ff;font-size:16px;line-height:1}
   #cmHud .hg{display:grid;gap:12px;padding:12px 12px calc(96px + env(safe-area-inset-bottom));grid-template-columns:1fr}
   @media(min-width:900px){#cmHud .hg{grid-template-columns:1.1fr 1fr 1fr;padding:18px 18px 40px;gap:16px}#cmHud .sp2{grid-column:span 2}}
+  /* アプリ本体のカレンダーにも .cd があるので、HUDのカードはここで打ち消す */
+  #cmHud .cd{aspect-ratio:auto;display:block;gap:0;font-size:inherit;align-items:initial;justify-content:initial;background:rgba(176,120,255,.06)!important;border:1px solid rgba(176,120,255,.28)!important}
   #cmHud .cd{position:relative;background:rgba(176,120,255,.06);border:1px solid rgba(176,120,255,.28);border-radius:14px;padding:14px;
     box-shadow:0 0 22px rgba(176,120,255,.12) inset,0 0 18px rgba(176,120,255,.1)}
   #cmHud .cd:before,#cmHud .cd:after{content:"";position:absolute;width:12px;height:12px;border:2px solid #b078ff;opacity:.9}
